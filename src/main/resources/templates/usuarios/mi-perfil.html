@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/usuarios.css}">
+    <style>
+        .perfil-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .perfil-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            color: white;
+        }
+
+        .perfil-avatar-container {
+            position: relative;
+        }
+
+        .perfil-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .change-photo-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .change-photo-btn:hover {
+            transform: scale(1.1);
+            background: var(--bg-light);
+        }
+
+        .change-photo-btn i {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .perfil-info-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .perfil-info-header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .perfil-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stat-box span {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .perfil-form-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid #e8eaed;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .input-with-icon input,
+        .input-with-icon select {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            border: 1px solid #e8eaed;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-with-icon input:focus,
+        .input-with-icon select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(127, 4, 4, 0.1);
+        }
+
+        .input-with-icon input:disabled {
+            background: var(--bg-light);
+            cursor: not-allowed;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--bg-light);
+        }
+
+        .btn {
+            padding: 0.85rem 2rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(127, 4, 4, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn i {
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .perfil-container {
+                padding: 1rem;
+            }
+
+            .perfil-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 2rem;
+            }
+
+            .perfil-stats {
+                justify-content: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==========================================================
+     📌 Header - Página del Perfil del Usuario - Barra
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+            
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name">Jeremy</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" alt="Jeremy">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name">Jeremy</span>
+                                <span class="dropdown-email">jeremy@email.com</span>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/favoritos}'|">
+                                <i class='bx bx-heart'></i>
+                                <span>Favoritos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/configuracion}'|">
+                                <i class='bx bx-cog'></i>
+                                <span>Configuración</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/inicio}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- ==========================================================
+     📌 Formulario del Perfil del Usuario
+    ========================================================== -->
+    <div class="perfil-container">
+        <div class="perfil-header">
+            <div class="perfil-avatar-container">
+                <img th:src="@{/img/foto-perfil.jpg}" alt="Jeremy" class="perfil-avatar">
+                <button class="change-photo-btn" title="Cambiar foto">
+                    <i class='bx bx-camera'></i>
+                </button>
+            </div>
+            <div class="perfil-info-header">
+                <h1>Jeremy Rodríguez</h1>
+                <p><i class='bx bx-envelope'></i> jeremy@email.com</p>
+                <div class="perfil-stats">
+                    <div class="stat-box">
+                        <strong>12</strong>
+                        <span>Pedidos</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>5</strong>
+                        <span>Favoritos</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>2</strong>
+                        <span>Reservas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULARIO DE INFORMACIÓN PERSONAL -->
+        <div class="perfil-form-section">
+            <h2 class="section-title">
+                <i class='bx bx-user-circle'></i>
+                Información Personal
+            </h2>
+            
+            <form id="perfilForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nombres</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-user'></i>
+                            <input type="text" name="nombres" value="Jeremy" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Apellidos</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-id-card'></i>
+                            <input type="text" name="apellidos" value="Rodríguez" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Fecha de Nacimiento</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-calendar'></i>
+                            <input type="date" name="fecha_nacimiento" value="1995-05-15" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" name="telefono" value="3001234567" required pattern="3[0-9]{9}">
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Correo Electrónico</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" name="email" value="jeremy@email.com" required disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Dirección</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-map'></i>
+                            <input type="text" name="direccion" value="Calle 123 #45-67, Bogotá" required maxlength="50">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='bienvenida.html'">
+                        <i class='bx bx-x'></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class='bx bx-save'></i>
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+        📌 JavaScript
+    ========================================================== -->
+    <script>
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.user-profile-container')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

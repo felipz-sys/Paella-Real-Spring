@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facturas - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/seccion.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- ==========================================================
+     🔍 Barra de Navegación
+========================================================== -->
+<aside class="barra-lateral">
+    <nav class="sidebar-izquierda">
+        <div class="logo">
+            <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+        </div>
+        <ul class="menu-principal">
+            <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+            <li><a th:href="@{/admin/usuarios/usuarios}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+            <li><a th:href="@{/admin/inventario/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+            <li><a th:href="@{/admin/factura/factura}" class="active"><i class="bx bx-file"></i><span>Facturas</span></a></li>
+            <li><a th:href="@{/admin/pedido/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+            <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+            
+            <li>
+                <a th:href="@{/inicio}" class="btn-logout">
+                    <i class="bx bx-log-out"></i>
+                    <span>Cerrar sesión</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ==========================================================
+         📌 Barra de Perfil
+    ========================================================== -->
+    <section class="sidebar-derecha">
+        <div class="perfil-usuario">
+                <div class="avatar-container">
+                <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                <div class="status-indicator"></div>
+            </div>
+            <p class="nombre-usuario">Administrador</p>
+            <p class="cargo-usuario">Admin</p>
+            <button class="btn-editar-perfil">
+                <i class='bx bx-edit-alt'></i>
+                <span>Editar perfil</span>
+            </button>
+        </div>
+
+        <div class="notificaciones">
+            <div class="notif-header">
+                <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                <span class="badge">3</span>
+            </div>
+            <ul class="lista-notificaciones">
+                <li class="notif-item nuevo">
+                    <div class="notif-icon pedido">
+                        <i class='bx bx-receipt'></i>
+                    </div>
+                    <div class="notif-content">
+                        <p class="notif-titulo">Nueva factura registrada</p>
+                        <span class="notif-tiempo">Hace 10 min</span>
+                    </div>
+                </li>
+                <li class="notif-item">
+                    <div class="notif-icon reserva">
+                        <i class='bx bx-calendar-check'></i>
+                    </div>
+                    <div class="notif-content">
+                        <p class="notif-titulo">Pago confirmado</p>
+                        <span class="notif-tiempo">Hace 30 min</span>
+                    </div>
+                </li>
+                <li class="notif-item alerta">
+                    <div class="notif-icon inventario">
+                        <i class='bx bx-package'></i>
+                    </div>
+                    <div class="notif-content">
+                        <p class="notif-titulo">Inventario actualizado</p>
+                        <span class="notif-tiempo">Hace 1 hora</span>
+                    </div>
+                </li>
+            </ul>
+            <button class="btn-ver-todas">Ver todas</button>
+        </div>
+    </section>
+</aside>
+
+<!-- ==========================================================
+       🎉 Bienvenida
+========================================================== -->
+<main class="contenido-general">
+    <header class="encabezado">
+        <div class="titulo-seccion">
+            <h1>Gestión de Facturas</h1>
+            <p class="subtitulo">Administra y consulta todas las facturas del restaurante</p>
+        </div>
+        <div class="acciones-header">
+            <button class="btn-accion-header">
+                <i class='bx bx-refresh'></i>
+                Actualizar
+            </button>
+            <div class="fecha-actual">
+                <i class='bx bx-time'></i>
+                <span id="fecha-actual"></span>
+            </div>
+        </div>
+    </header>
+
+    <section class="bienvenida">
+        <img th:src="@{/img/chef-bienvenida.png}" alt="Chef">
+        <div class="bienvenida-texto">
+            <h2>¡Hola, Administrador!</h2>
+            <p>Gestiona las facturas del restaurante 🧾</p>
+        </div>
+    </section>
+
+    <!-- ==========================================================
+         📌 Secciones - Cartas 
+    ========================================================== -->
+    <section class="seccion-usuarios">
+        <div class="usuarios-grid">
+            
+            <!-- Tarjeta Nueva Factura -->
+            <article class="usuario-card empleado-card">
+                <div class="card-header">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">
+                            <img th:src="@{/img/iconos/factura.png}" alt="Nueva Factura">
+                        </div>
+                        <div class="card-badge">
+                            <i class='bx bx-receipt'></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3>Nueva Factura</h3>
+                    <p>Crear una nueva factura de venta para el restaurante</p>
+                    
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">45</span>
+                            <span class="stat-label">Este mes</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">8</span>
+                            <span class="stat-label">Hoy</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/admin/facturas/index-factura}" class="btn-card-action">
+                        <i class='bx bx-plus-circle'></i>
+                        <span>Crear Nueva</span>
+                    </a>
+                    <a th:href="@{/admin/facturas/tabla-factura}" class="btn-card-action">
+                        <i class='bx bx-list-ul'></i>
+                        <span>Ver Lista</span>
+                    </a>
+                </div>
+            </article>
+
+            <!-- Tarjeta Historial -->
+            <article class="usuario-card empleado-card">
+                <div class="card-header">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">
+                            <img th:src="@{/img/iconos/historial.png}" alt="Historial">
+                        </div>
+                        <div class="card-badge">
+                            <i class='bx bx-history'></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3>Historial de Facturas</h3>
+                    <p>Consulta el historial completo de facturas</p>
+                    
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">1,234</span>
+                            <span class="stat-label">Total</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">89%</span>
+                            <span class="stat-label">Pagadas</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/admin/facturas/tabla-factura}" class="btn-card-action">
+                        <i class='bx bx-search-alt'></i>
+                        <span>Buscar</span>
+                    </a>
+                    <a th:href="@{/admin/facturas/exportar}" class="btn-card-action">
+                        <i class='bx bx-download'></i>
+                        <span>Exportar</span>
+                    </a>
+                </div>
+            </article>
+
+        </div>
+    </section>
+</main>
+
+<script>
+    // Mostrar fecha actual
+    const fechaActual = document.getElementById('fecha-actual');
+    const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const fecha = new Date().toLocaleDateString('es-ES', opciones);
+    fechaActual.textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <!-- ==========================================================
+     📌 Formulario de Login
+    ========================================================== -->
+    <div class="login-container">
+            <div class="image-section">
+            <img th:src="@{/img/login.jpg}" alt="Paella" />
+        </div>
+        <div class="login-box">
+            <h1>La Paella Real</h1>
+            <h2>Inicie Sesión</h2>
+
+            <form method="POST" th:action="@{/login}">
+                <div class="input-group">
+                    <label for="email">Correo electrónico</label>
+                    <input id="email" type="email" name="email" required autofocus />
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <input id="password" type="password" name="password" required />
+                </div>
+
+                <a th:href="@{/admin/dashboard}" class="btn">admin</a>
+                <a th:href="@{/empleado/dashboard}" class="btn">Emple</a>
+                <a th:href="@{/usuarios/inicio-usuarios}" class="btn">Usuario</a>
+            </form>
+
+            <p class="extra">¿No tienes cuenta? 
+                <a th:href="@{/registro}">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/usuarios.css}">
+</head>
+<body>
+    <!-- ==========================================================
+     Header - Barra del Usuario
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+            
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name">Jeremy</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" alt="Jeremy">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name">Jeremy</span>
+                                <span class="dropdown-email">jeremy@email.com</span>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/usuarios/mi-perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/configuracion}'|">
+                                <i class='bx bx-cog'></i>
+                                <span>Configuración</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/inicio}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================
+     📌 Contenido Principal 
+    ========================================================== -->
+    <div class="main-container">
+        <!--  BIENVENIDA -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>¡Hola, Jeremy!</h1>
+                    <p class="hero-subtitle">Bienvenido a La Paella Real</p>
+                    <p class="hero-description">
+                        Disfruta de la auténtica gastronomía española. 
+                        Descubre nuestras deliciosas paellas y platos tradicionales.
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <i class='bx bx-dish'></i>
+                            <div>
+                                <span class="stat-number">15+</span>
+                                <span class="stat-label">Platos</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class='bx bx-time'></i>
+                            <div>
+                                <span class="stat-number">25 min</span>
+                                <span class="stat-label">Preparación</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class='bx bx-star'></i>
+                            <div>
+                                <span class="stat-number">4.8</span>
+                                <span class="stat-label">Calificación</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+           📌 Sección - Categorías
+        ========================================================== -->
+        <section class="categories-section">
+            <div class="section-header">
+                <h2>¿Qué te apetece hoy?</h2>
+                <p>Explora nuestras categorías</p>
+            </div>
+
+            <div class="categories-grid">
+                <div class="category-card paellas">
+                    <div class="category-icon">
+                        <img th:src="@{/img/platos-usuarios/usuarios-1.jpg}" alt="Paellas">
+                    </div>
+                    <h3>Paellas</h3>
+                    <p>Tradicionales y especiales</p>
+                    <span class="category-count">4 opciones</span>
+                </div>
+
+                <div class="category-card bebidas">
+                    <div class="category-icon">
+                        <img th:src="@{/img/platos-usuarios/usuarios-2.jpg}" alt="Bebidas">
+                    </div>
+                    <h3>Bebidas</h3>
+                    <p>Vinos y sangría</p>
+                    <span class="category-count">4 opciones</span>
+                </div>
+
+                <div class="category-card postres">
+                    <div class="category-icon">
+                            <img th:src="@{/img/platos-usuarios/usuarios-3.jpg}" alt="Postres">
+                    </div>
+                    <h3>Postres</h3>
+                    <p>Dulces tradicionales</p>
+                    <span class="category-count">3 opciones</span>
+                </div>
+
+                <div class="category-card aperitivos">
+                    <div class="category-icon">
+                            <img th:src="@{/img/platos-usuarios/usuarios-4.jpg}" alt="Aperitivos">
+                    </div>
+                    <h3>Aperitivos</h3>
+                    <p>Tapas españolas</p>
+                    <span class="category-count">3 opciones</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+           📌 Sección - Platos Destacados
+        ========================================================== -->
+        <section class="featured-section">
+            <div class="section-header">
+                <h2>Platos Destacados del Día</h2>
+                <p>Lo más pedido de nuestra carta</p>
+            </div>
+
+            <div class="featured-grid">
+                <div class="featured-card">
+                    <div class="featured-image">
+                        <div class="featured-img-placeholder">
+                            <img th:src="@{/img/menú/paella-valenciana.jpg}" alt="Paella Valenciana">
+                        </div>
+                    </div>
+                    <div class="featured-info">
+                        <h4>Paella Valenciana</h4>
+                        <div class="featured-rating">
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star-half'></i>
+                            <span>4.8</span>
+                        </div>
+                        <p>Clásica paella con pollo, conejo y verduras</p>
+                        <div class="featured-footer">
+                            <span class="featured-price">$45.000</span>
+                            <span class="featured-time"><i class='bx bx-time'></i> 25 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="featured-card">
+                    <div class="featured-image">
+                        <div class="featured-img-placeholder">
+                            <img th:src="@{/img/menú/paella-mariscos.jpg}" alt="Paella de Mariscos">
+                        </div>
+                    </div>
+                    <div class="featured-info">
+                        <h4>Paella de Mariscos</h4>
+                        <div class="featured-rating">
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <span>5.0</span>
+                        </div>
+                        <p>Deliciosa paella con mariscos frescos</p>
+                        <div class="featured-footer">
+                            <span class="featured-price">$52.000</span>
+                            <span class="featured-time"><i class='bx bx-time'></i> 30 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="featured-card">
+                    <div class="featured-image">
+                        <div class="featured-img-placeholder">
+                            <img th:src="@{/img/menú/paella-mixta.jpg}" alt="Paella Mixta">
+                        </div>
+                    </div>
+                    <div class="featured-info">
+                        <h4>Paella Mixta</h4>
+                        <div class="featured-rating">
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star'></i>
+                            <i class='bx bxs-star-half'></i>
+                            <span>4.7</span>
+                        </div>
+                        <p>Combinación perfecta de carnes y mariscos</p>
+                        <div class="featured-footer">
+                            <span class="featured-price">$48.000</span>
+                            <span class="featured-time"><i class='bx bx-time'></i> 30 min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+           📌 Acceso al menú
+        ========================================================== -->
+        <section class="cta-section">
+            <div class="cta-content">
+                <div class="cta-text">
+                    <h2>¿Listo para ordenar?</h2>
+                    <p>Explora nuestro menú completo y realiza tu pedido</p>
+                </div>
+                <button class="btn-view-menu" th:onclick="|window.location.href='@{/usuarios/index-carta}'|">
+                    <span>Ver Menú Completo</span>
+                    <i class='bx bx-right-arrow-alt'></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+           📌 Información del Restaurante
+        ========================================================== -->
+        <section class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class='bx bx-package'></i>
+                    </div>
+                    <h3>Entrega Rápida</h3>
+                    <p>Recibe tu pedido en menos de 45 minutos</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class='bx bx-shield-alt-2'></i>
+                    </div>
+                    <h3>Calidad Garantizada</h3>
+                    <p>Ingredientes frescos y auténticos</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class='bx bx-crown'></i>
+                    </div>
+                    <h3>Eventos Especiales</h3>
+                    <p>Organizamos tu celebración perfecta</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class='bx bx-support'></i>
+                    </div>
+                    <h3>Atención 24/7</h3>
+                    <p>Estamos aquí para ayudarte siempre</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==========================================================
+        📌 Botón Flotante - Menú
+    ========================================================== -->
+    <button class="floating-btn" th:onclick="|window.location.href='@{/usuarios/index-carta}'|">
+        <i class='bx bx-food-menu'></i>
+        <span>Ver Carta</span>
+    </button>
+    
+    <!-- ==========================================================
+        📌 JavaScript
+    ========================================================== -->
+    <script>
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Cerrar dropdown al hacer clic fuera
+        window.onclick = function(event) {
+            if (!event.target.closest('.user-profile-container')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

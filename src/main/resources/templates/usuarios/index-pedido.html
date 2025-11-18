@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Pedido - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/pedido-usuario.css}">
+</head>
+<body>
+    <!-- ==========================================================
+     📌 Header - Barra del Usuario
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+            
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name">Jeremy</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" alt="Jeremy">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name">Jeremy</span>
+                                <span class="dropdown-email">jeremy@email.com</span>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/usuarios/mi-perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/configuracion}'|">
+                                <i class='bx bx-cog'></i>
+                                <span>Configuración</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/inicio}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================
+     📌 Contenido Principal - Formulario Pedido - Usuario
+    ========================================================== -->
+    <div class="main-container">
+        <div class="contenido-principal">
+            <div class="seccion-superior">
+                <div class="encabezado">
+                    <h1><i class='bx bx-cart'></i> Registrar Pedido</h1>
+                    <p>Completa los datos para realizar tu pedido</p>
+                </div>
+
+                <div class="formulario">
+                    <form class="form" id="formPedido">
+                        <!-- 📝 Información general del Pedido -->
+                        <div class="grupo-campos">
+                            <h3 class="titulo-seccion">Información del Pedido</h3>
+                            
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Fecha del Pedido</span>
+                                    <i class='bx bxs-calendar'></i>
+                                    <input type="date" name="fecha_pedido" id="fecha-pedido" required>
+                                </label>
+                                <label>
+                                    <span class="label-texto">Estado</span>
+                                    <i class='bx bx-list-ul'></i>
+                                    <select name="estado_pedido" required>
+                                        <option value="">Seleccione estado</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="Preparado">Preparado</option>
+                                        <option value="Listo">Listo</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Tipo de Pedido</span>
+                                    <i class='bx bx-category'></i>
+                                    <select name="tipo_pedido" id="tipo_pedido" onchange="mostrarFormularioTipo()" required>
+                                        <option value="">Seleccione tipo de pedido</option>
+                                        <option value="Domicilio">Domicilio</option>
+                                        <option value="Evento">Evento</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span class="label-texto">Cliente</span>
+                                    <i class='bx bx-user'></i>
+                                    <select name="cliente" required>
+                                        <option value="">Seleccione cliente</option>
+                                        <option value="1">Juan Pérez</option>
+                                        <option value="2">María García</option>
+                                        <option value="3">Carlos López</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Empleado Asignado</span>
+                                    <i class='bx bx-user-circle'></i>
+                                    <select name="empleado" required>
+                                        <option value="">Seleccione empleado</option>
+                                        <option value="1">Ana Martínez</option>
+                                        <option value="2">Pedro Sánchez</option>
+                                        <option value="3">Laura Torres</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 📝 DOMICILIO -->
+                        <div class="grupo-campos" id="formulario_domicilio" style="display:none">
+                            <h3 class="titulo-seccion">Información del Domicilio</h3>
+                            
+                            <div class="campo-completo">
+                                <label>
+                                    <span class="label-texto">Dirección</span>
+                                    <i class='bx bx-map'></i>
+                                    <input type="text" name="direccion" placeholder="Dirección del domicilio" maxlength="60">
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Fecha de Entrega</span>
+                                    <i class='bx bxs-calendar'></i>
+                                    <input type="date" name="fecha_domicilio" id="fecha-domicilio">
+                                </label>
+                                <label>
+                                    <span class="label-texto">Hora de Entrega</span>
+                                    <i class='bx bx-time'></i>
+                                    <input type="time" name="hora_entrega">
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Estado del Domicilio</span>
+                                    <i class='bx bx-list-ul'></i>
+                                    <select name="estado_domicilio">
+                                        <option value="">Estado del domicilio</option>
+                                        <option value="Entregado">Entregado</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span class="label-texto">Barrio</span>
+                                    <i class='bx bx-map-pin'></i>
+                                    <select name="barrio">
+                                        <option value="">Seleccione el barrio</option>
+                                        <option value="1">Centro - Bogotá</option>
+                                        <option value="2">Chapinero - Bogotá</option>
+                                        <option value="3">Usaquén - Bogotá</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <!-- 📝 Agregar Barrio -->
+                            <div class="subseccion">
+                                <h4>Barrio</h4>
+                                <details class="detalles-expandible">
+                                    <summary><strong>+ Agregar un nuevo barrio</strong></summary>
+                                    <div class="contenido-expandible">
+                                        <label>
+                                            <span class="label-texto">Nombre del Barrio</span>
+                                            <i class='bx bx-rename'></i>
+                                            <input type="text" name="nombre_barrio" placeholder="Nombre Barrio">
+                                        </label>
+                                        <label>
+                                            <span class="label-texto">ID Localidad</span>
+                                            <i class='bx bx-map'></i>
+                                            <input type="number" name="id_localidad" placeholder="ID Localidad" min="1">
+                                        </label>
+                                    </div>
+                                </details>
+                            </div>
+
+                            <!-- 📝 Agregar Localidad -->
+                            <div class="subseccion">
+                                <h4>Localidad</h4>
+                                <details class="detalles-expandible">
+                                    <summary><strong>+ Agregar una nueva localidad</strong></summary>
+                                    <div class="contenido-expandible">
+                                        <label>
+                                            <span class="label-texto">Nombre de la Localidad</span>
+                                            <i class='bx bx-rename'></i>
+                                            <input type="text" name="nombre_localidad" placeholder="Nombre Localidad">
+                                        </label>
+                                        <label>
+                                            <span class="label-texto">Código Postal</span>
+                                            <i class='bx bx-hash'></i>
+                                            <input type="number" name="codigo_postal" placeholder="Código Postal" min="1">
+                                        </label>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+
+                        <!-- FORMULARIO EVENTO -->
+                        <div class="grupo-campos" id="formulario_evento" style="display:none">
+                            <h3 class="titulo-seccion">Información del Evento</h3>
+                            
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Nombre del Evento</span>
+                                    <i class='bx bx-edit'></i>
+                                    <input type="text" name="nombre_evento" placeholder="Nombre del Evento" maxlength="20">
+                                </label>
+                                <label>
+                                    <span class="label-texto">Fecha del Evento</span>
+                                    <i class='bx bxs-calendar'></i>
+                                    <input type="date" name="fecha_evento" id="fecha-evento">
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Hora de Inicio</span>
+                                    <i class='bx bx-time'></i>
+                                    <input type="time" name="hora_inicio" placeholder="Hora de Inicio">
+                                </label>
+                                <label>
+                                    <span class="label-texto">Hora de Fin</span>
+                                    <i class='bx bx-time-five'></i>
+                                    <input type="time" name="hora_fin" placeholder="Hora de Fin">
+                                </label>
+                            </div>
+
+                            <div class="campo-completo">
+                                <label>
+                                    <span class="label-texto">Ubicación</span>
+                                    <i class='bx bx-map'></i>
+                                    <input type="text" name="ubicacion" placeholder="Ubicación del evento" maxlength="30">
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Cantidad de Invitados</span>
+                                    <i class='bx bx-user-plus'></i>
+                                    <input type="number" name="cantidad_invitados" placeholder="Cantidad de Invitados" min="1">
+                                </label>
+                                <label>
+                                    <span class="label-texto">Estado del Evento</span>
+                                    <i class='bx bx-list-ul'></i>
+                                    <select name="estado_evento">
+                                        <option value="">Estado del evento</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="En revisión">En revisión</option>
+                                        <option value="Aprobado">Aprobado</option>
+                                        <option value="Rechazado">Rechazado</option>
+                                        <option value="Programado">Programado</option>
+                                        <option value="En progreso">En progreso</option>
+                                        <option value="Finalizado">Finalizado</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <div class="fila-campos">
+                                <label>
+                                    <span class="label-texto">Tipo de Evento</span>
+                                    <i class='bx bx-category'></i>
+                                    <select name="tipo_evento">
+                                        <option value="">Seleccione el tipo de evento</option>
+                                        <option value="1">Boda</option>
+                                        <option value="2">Cumpleaños</option>
+                                        <option value="3">Corporativo</option>
+                                        <option value="4">Graduación</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span class="label-texto">Mesa</span>
+                                    <i class='bx bx-table'></i>
+                                    <select name="mesa">
+                                        <option value="">Seleccione la mesa</option>
+                                        <option value="1">Mesa 1 (Capacidad: 8) - Disponible</option>
+                                        <option value="2">Mesa 2 (Capacidad: 10) - Disponible</option>
+                                        <option value="3">Mesa 3 (Capacidad: 6) - Ocupada</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <!-- 📝 Agregar Tipo Evento -->
+                            <div class="subseccion">
+                                <h4>Tipo Evento</h4>
+                                <details class="detalles-expandible">
+                                    <summary><strong>+ Agregar un tipo de evento</strong></summary>
+                                    <div class="contenido-expandible">
+                                        <label>
+                                            <span class="label-texto">Nombre del Evento</span>
+                                            <i class='bx bx-rename'></i>
+                                            <input type="text" name="nuevo_tipo_evento" placeholder="Nombre Evento">
+                                        </label>
+                                        <label>
+                                            <span class="label-texto">Descripción</span>
+                                            <i class='bx bx-edit-alt'></i>
+                                            <input type="text" name="descripcion_evento" placeholder="Descripción" maxlength="50">
+                                        </label>
+                                    </div>
+                                </details>
+                            </div>
+
+                            <!-- 📝 Agregar Mesa -->
+                            <div class="subseccion">
+                                <h4>Mesa</h4>
+                                <details class="detalles-expandible">
+                                    <summary><strong>+ Agregar una nueva mesa</strong></summary>
+                                    <div class="contenido-expandible">
+                                        <label>
+                                            <span class="label-texto">Número de Mesa</span>
+                                            <i class='bx bx-hash'></i>
+                                            <input type="number" name="numero_mesa" placeholder="Número de Mesa" min="1">
+                                        </label>
+                                        <label>
+                                            <span class="label-texto">Capacidad</span>
+                                            <i class='bx bx-user-plus'></i>
+                                            <input type="number" name="capacidad_mesa" placeholder="Capacidad" min="1">
+                                        </label>
+                                        <label>
+                                            <span class="label-texto">Estado de la Mesa</span>
+                                            <i class='bx bx-list-ul'></i>
+                                            <select name="estado_mesa">
+                                                <option value="">Seleccione estado de la mesa</option>
+                                                <option value="Disponible">Disponible</option>
+                                                <option value="Ocupada">Ocupada</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="separador-botones">
+                            <div class="button">
+                                <button type="submit">
+                                    <i class='bx bx-cart'></i> Seguir con el pedido
+                                </button>
+                                <button type="button" th:onclick="|window.location.href='@{/pedidos}'|">
+                                    <i class='bx bx-search'></i> Ver Pedidos
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Cerrar dropdown al hacer clic fuera
+        window.onclick = function(event) {
+            if (!event.target.closest('.user-profile-container')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+
+        function mostrarFormularioTipo() {
+            const tipoPedido = document.getElementById('tipo_pedido').value;
+            const formularioDomicilio = document.getElementById('formulario_domicilio');
+            const formularioEvento = document.getElementById('formulario_evento');
+            
+            // Ocultar ambos formularios
+            formularioDomicilio.style.display = 'none';
+            formularioEvento.style.display = 'none';
+            
+            // Mostrar el formulario correspondiente
+            if (tipoPedido === 'Domicilio') {
+                formularioDomicilio.style.display = 'block';
+            } else if (tipoPedido === 'Evento') {
+                formularioEvento.style.display = 'block';
+            }
+        }
+
+        // Establecer fecha actual por defecto
+        document.addEventListener('DOMContentLoaded', function() {
+            const fechaInput = document.getElementById('fecha-pedido');
+            const today = new Date().toISOString().split('T')[0];
+            fechaInput.value = today;
+        });
+    </script>
+</body>
+</html>

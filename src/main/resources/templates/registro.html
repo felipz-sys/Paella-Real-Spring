@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" th:href="@{/css/login.css}" />
+</head>
+<body>
+    <div class="registro-container">
+        <!-- Sección de imagen -->
+        <div class="imagen-section">
+            <img th:src="@{/img/login.jpg}" alt="La Paella Real" />
+            <div class="imagen-overlay">
+                <h1>La Paella Real</h1>
+                <p>Únete a nuestra familia y disfruta de la auténtica experiencia gastronómica española</p>
+            </div>
+        </div>
+
+        <!-- Sección del formulario -->
+        <div class="formulario-section">
+            <div class="header-form">
+                <h2>Crea tu Cuenta</h2>
+                <p>Completa todos los campos para registrarte</p>
+            </div>
+
+            <!-- Barra de progreso -->
+            <div class="progress-bar">
+                <div class="step active">
+                    <div class="step-circle">
+                        <i class='bx bx-user'></i>
+                    </div>
+                    <span class="step-label">Personal</span>
+                </div>
+                <div class="step">
+                    <div class="step-circle">
+                        <i class='bx bx-phone'></i>
+                    </div>
+                    <span class="step-label">Contacto</span>
+                </div>
+                <div class="step">
+                    <div class="step-circle">
+                        <i class='bx bx-check'></i>
+                    </div>
+                    <span class="step-label">Confirmar</span>
+                </div>
+            </div>
+
+            <form id="formulario-registro" method="POST">
+                <!-- Credenciales de acceso -->
+                <div class="grupo-campos">
+                    <div class="grupo-titulo">
+                        <i class='bx bxs-lock-alt'></i>
+                        Credenciales de Acceso
+                    </div>
+                    
+                    <label>
+                        <span class="label-texto">Correo electrónico</span>
+                        <i class='bx bx-envelope'></i>
+                        <input type="email" name="email" 
+                               placeholder="ejemplo@correo.com" 
+                               required 
+                               title="Ingrese un correo válido">
+                    </label>
+
+                    <div class="fila-campos">
+                        <label>
+                            <span class="label-texto">Contraseña</span>
+                            <i class='bx bx-lock'></i>
+                            <input type="password" 
+                                   name="password" 
+                                   placeholder="Mínimo 8 caracteres" 
+                                   required 
+                                   minlength="8"
+                                   title="Mínimo 8 caracteres">
+                        </label>
+                        <label>
+                            <span class="label-texto">Confirmar Contraseña</span>
+                            <i class='bx bx-lock-alt'></i>
+                            <input type="password" 
+                                   name="password_confirmation" 
+                                   placeholder="Repite tu contraseña" 
+                                   required 
+                                   minlength="8"
+                                   title="Debe coincidir con la contraseña">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Información personal -->
+                <div class="grupo-campos">
+                    <div class="grupo-titulo">
+                        <i class='bx bxs-user-detail'></i>
+                        Información Personal
+                    </div>
+                    
+                    <div class="fila-campos">
+                        <label>
+                            <span class="label-texto">Nombres</span>
+                            <i class='bx bx-user'></i>
+                            <input type="text" name="nom_clien" 
+                                   placeholder="Tu nombre" 
+                                   required 
+                                   pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                   title="Solo letras y espacios">
+                        </label>
+                        <label>
+                            <span class="label-texto">Apellidos</span>
+                            <i class='bx bx-id-card'></i>
+                            <input type="text" name="apellido_clien" 
+                                   placeholder="Tus apellidos" 
+                                   required 
+                                   pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                   title="Solo letras y espacios">
+                        </label>
+                    </div>
+                    
+                    <label>
+                        <span class="label-texto">Fecha de Nacimiento</span>
+                        <i class='bx bxs-calendar'></i>
+                        <input type="date" 
+                               id="fecha-nacimiento"
+                               name="fecha_naci_cliente"
+                               required 
+                               title="Seleccione una fecha válida">
+                    </label>
+                    <p id="mensaje" class="mensaje-edad"></p>
+                </div>
+
+                <!-- Información de contacto -->
+                <div class="grupo-campos">
+                    <div class="grupo-titulo">
+                        <i class='bx bxs-contact'></i>
+                        Información de Contacto
+                    </div>
+                    
+                    <label>
+                        <span class="label-texto">Número de teléfono</span>
+                        <i class='bx bx-phone'></i>
+                        <input type="tel" name="tel_cliente" 
+                               placeholder="3001234567" 
+                               required 
+                               pattern="3[0-9]{9}" 
+                               title="Ingrese un número celular válido (10 dígitos)">
+                    </label>
+                    
+                    <label>
+                        <span class="label-texto">Correo de contacto</span>
+                        <i class='bx bx-envelope'></i>
+                        <input type="email" name="correo_clien" 
+                               placeholder="tu.correo@ejemplo.com" 
+                               required 
+                               title="Correo electrónico válido">
+                    </label>
+                    
+                    <label>
+                        <span class="label-texto">Dirección completa</span>
+                        <i class='bx bx-map'></i>
+                        <input type="text" name="direc_clien" 
+                               placeholder="Calle, número, ciudad, código postal" 
+                               required 
+                               maxlength="100" 
+                               title="Máximo 100 caracteres">
+                    </label>
+                </div>
+
+                <!-- Botones -->
+                <div class="botones-accion">
+                    <button type="submit" class="btn btn-primario">
+                        <i class='bx bx-user-plus'></i>
+                        Registrarse
+                    </button>
+                </div>
+            </form>
+
+            <p class="extra">
+                ¿Ya tienes cuenta? 
+                <a th:href="@{/login}">
+                    <i class='bx bx-log-in'></i>
+                    Inicia sesión aquí
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script th:src="@{/js/registro.js}"></script>
+</body>
+</html>

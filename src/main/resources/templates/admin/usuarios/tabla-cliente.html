@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Clientes</title>
+    <link rel="stylesheet" th:href="@{/css/cartas.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+<!-- ==========================================================
+     🔍 Barra de Navegación
+========================================================== -->
+<aside class="barra-lateral">
+    <nav class="sidebar-izquierda">
+            <div class="logo">
+            <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+        </div>
+        <ul class="menu-principal">
+            <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+            <li><a th:href="@{/admin/usuarios/usuarios}" class="active"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+            <li><a th:href="@{/admin/inventario/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+            <li><a th:href="@{/admin/factura/factura}"><i class="bx bx-file"></i><span>Facturas</span></a></li>
+            <li><a th:href="@{/admin/pedido/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+            <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+            
+            <li>
+                <a th:href="@{/inicio}" class="btn-logout">
+                    <i class="bx bx-log-out"></i>
+                    <span>Cerrar sesión</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>
+
+<!-- ==========================================================
+    📌 Cartas - Registro Clientes
+========================================================== -->
+<div class="contenido-principal">
+    <div class="seccion-superior">
+        <div class="encabezado">
+            <h1>Gestión Clientes</h1>
+        </div>
+
+        <div class="cards-container">
+            <!-- Cliente 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Juan Pérez García</h3>
+                    <span class="card-id">ID: 001</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <div class="info-item">
+                            <div class="info-icon telefono"><i class='bx bx-phone'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Teléfono</div>
+                                <div class="info-value">3001234567</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon correo"><i class='bx bx-envelope'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Correo</div>
+                                <div class="info-value">juan.perez@email.com</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon direccion"><i class='bx bx-map'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Dirección</div>
+                                <div class="info-value">Calle 123 #45-67, Bogotá</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon estado"><i class='bx bx-user-check'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Estado</div>
+                                <div class="info-value">
+                                    <span class="estado-badge estado-activo">Activo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <a href="editar-cliente.html" class="editar">
+                        <i class='bx bx-edit'></i> Editar
+                    </a>
+                    <button type="button" class="eliminar" onclick="confirmarEliminacion('Juan Pérez García')">
+                        <i class='bx bx-trash'></i> Eliminar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cliente 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>María López Rodríguez</h3>
+                    <span class="card-id">ID: 002</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <div class="info-item">
+                            <div class="info-icon telefono"><i class='bx bx-phone'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Teléfono</div>
+                                <div class="info-value">3109876543</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon correo"><i class='bx bx-envelope'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Correo</div>
+                                <div class="info-value">maria.lopez@email.com</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon direccion"><i class='bx bx-map'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Dirección</div>
+                                <div class="info-value">Carrera 89 #12-34, Medellín</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon estado"><i class='bx bx-user-check'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Estado</div>
+                                <div class="info-value">
+                                    <span class="estado-badge estado-activo">Activo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <a href="editar-cliente.html" class="editar">
+                        <i class='bx bx-edit'></i> Editar
+                    </a>
+                    <button type="button" class="eliminar" onclick="confirmarEliminacion('María López Rodríguez')">
+                        <i class='bx bx-trash'></i> Eliminar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cliente 3 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Carlos Ramírez Sánchez</h3>
+                    <span class="card-id">ID: 003</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <div class="info-item">
+                            <div class="info-icon telefono"><i class='bx bx-phone'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Teléfono</div>
+                                <div class="info-value">3205551234</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon correo"><i class='bx bx-envelope'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Correo</div>
+                                <div class="info-value">carlos.ramirez@email.com</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon direccion"><i class='bx bx-map'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Dirección</div>
+                                <div class="info-value">Avenida 45 #78-90, Cali</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon estado"><i class='bx bx-user-check'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Estado</div>
+                                <div class="info-value">
+                                    <span class="estado-badge estado-inactivo">Inactivo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <a href="editar-cliente.html" class="editar">
+                        <i class='bx bx-edit'></i> Editar
+                    </a>
+                    <button type="button" class="eliminar" onclick="confirmarEliminacion('Carlos Ramírez Sánchez')">
+                        <i class='bx bx-trash'></i> Eliminar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cliente 4 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Ana Martínez Torres</h3>
+                    <span class="card-id">ID: 004</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <div class="info-item">
+                            <div class="info-icon telefono"><i class='bx bx-phone'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Teléfono</div>
+                                <div class="info-value">3157778899</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon correo"><i class='bx bx-envelope'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Correo</div>
+                                <div class="info-value">ana.martinez@email.com</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon direccion"><i class='bx bx-map'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Dirección</div>
+                                <div class="info-value">Diagonal 67 #23-45, Barranquilla</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon estado"><i class='bx bx-user-check'></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Estado</div>
+                                <div class="info-value">
+                                    <span class="estado-badge estado-activo">Activo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================
+                    📌 Acciones - Eliminar - Actualizar
+                ========================================================== -->
+                <div class="acciones">
+                    <a href="editar-cliente.html" class="editar">
+                        <i class='bx bx-edit'></i> Editar
+                    </a>
+                    <button type="button" class="eliminar" onclick="confirmarEliminacion('Ana Martínez Torres')">
+                        <i class='bx bx-trash'></i> Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================
+    📌 JavaScript
+========================================================== -->
+<script>
+    function confirmarEliminacion(nombreCliente) {
+        if (confirm('¿Seguro que deseas eliminar a ' + nombreCliente + '?')) {
+            alert('Cliente eliminado correctamente');
+            // Aquí iría la lógica de eliminación
+        }
+    }
+</script>
+</body>
+</html>

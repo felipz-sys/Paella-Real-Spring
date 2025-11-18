@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Carta - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/menu-carta.css}">
+</head>
+<body>
+    <!-- ==========================================================
+     📌 Header - Barra del Usuario
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+            
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name">Jeremy</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" alt="Jeremy">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name">Jeremy</span>
+                                <span class="dropdown-email">jeremy@email.com</span>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/usuarios/mi-perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/configuracion}'|">
+                                <i class='bx bx-cog'></i>
+                                <span>Configuración</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/inicio}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================
+     📌 Contenido Principal 
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1><i class="bx bx-book-open"></i> Nuestra Carta</h1>
+                <p>Descubre los sabores auténticos de España</p>
+            </div>
+
+            <!-- ==========================================================
+                 📌 Filtro Categorías
+            ========================================================== -->
+            <div class="filtros-menu">
+                <button class="filtro-btn active" onclick="filtrarMenu('todos')">
+                    <i class="bx bx-grid-alt"></i> Ver Todo
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('principales')">
+                    <i class="bx bx-dish"></i> Paellas
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('bebidas')">
+                    <i class="bx bx-drink"></i> Bebidas
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('postres')">
+                    <i class="bx bx-cake"></i> Postres
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('aperitivos')">
+                    <i class="bx bx-cookie"></i> Aperitivos
+                </button>
+            </div>
+
+            <!-- ==========================================================
+                📌 Carta Menú
+            ========================================================== -->
+            <div class="carta-menus">
+                
+                <!-- Platos Principales -->
+                <div class="categoria-menu" data-categoria="principales">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-dish"></i> Platos Principales 
+                        <span class="cantidad-productos">4 productos</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <!-- Paella Valenciana -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/paella-valenciana.jpg}" alt="Paella Valenciana">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Paella Valenciana Tradicional</h4>
+                                <p class="producto-descripcion">
+                                    Arroz con pollo, conejo, judías verdes, garrofón y azafrán. Receta tradicional valenciana.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-time"></i>
+                                        <span>25-30 min</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-group"></i>
+                                        <span>2-3 personas</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$45.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Paella de Mariscos -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/paella-mariscos.jpg}" alt="Paella de Mariscos">
+                                <div class="producto-badge especial">
+                                    <i class="bx bx-star"></i> Especial
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Paella de Mariscos</h4>
+                                <p class="producto-descripcion">
+                                    Arroz bomba con langostinos, mejillones, calamares, pulpo y azafrán del mediterráneo. 
+                                    Mariscos frescos del día.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-time"></i>
+                                        <span>30-35 min</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-group"></i>
+                                        <span>2-3 personas</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$52.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Paella Mixta -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/paella-mixta.jpg}" alt="Paella Mixta">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Paella Mixta</h4>
+                                <p class="producto-descripcion">
+                                    Combinación perfecta de carnes (pollo, conejo) y mariscos (langostinos, mejillones) con arroz bomba y azafrán.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-time"></i>
+                                        <span>30-35 min</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-group"></i>
+                                        <span>2-4 personas</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$48.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Arroz Negro -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/arroz-negro.jpg}" alt="Arroz Negro">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Arroz Negro</h4>
+                                <p class="producto-descripcion">
+                                    Arroz bomba con tinta de calamar, calamares frescos y langostinos. Especialidad mediterránea con un sabor intenso y único.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-time"></i>
+                                        <span>25-30 min</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-group"></i>
+                                        <span>2-3 personas</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$44.000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================
+                    📌 Bebidas
+                ========================================================== -->
+                <div class="categoria-menu" data-categoria="bebidas">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-drink"></i> Bebidas
+                        <span class="cantidad-productos">4 productos</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <!-- Sangría Española -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/sandria-roja.jpg}" alt="Sangría Española">
+                                <div class="producto-badge recomendado">
+                                    <i class="bx bx-heart"></i> Recomendado
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Sangría Española</h4>
+                                <p class="producto-descripcion">
+                                    Vino tinto con frutas frescas (naranja, limón, manzana), canela y especias tradicionales españolas. Servida bien fría.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-droplet"></i>
+                                        <span>500ml</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-thermometer"></i>
+                                        <span>Fría</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$18.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Vino Rioja Crianza -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/vino-rioja-crianza.jpg}" alt="Vino Rioja Crianza">
+                                <div class="producto-badge premium">
+                                    <i class="bx bx-medal"></i> Premium
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Vino Rioja Crianza</h4>
+                                <p class="producto-descripcion">
+                                    Vino tinto español de la D.O. Rioja. Añejado 12 meses en barrica de roble. Notas a frutos rojos y especias.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-wine"></i>
+                                        <span>Copa 150ml</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-award"></i>
+                                        <span>D.O. Rioja</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$25.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Cerveza Estrella Galicia -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/cerveza-estrella-galicia.jpg}" alt="Cerveza Estrella Galicia">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Cerveza Estrella Galicia</h4>
+                                <p class="producto-descripcion">
+                                    Cerveza española premium con sabor tradicional, refrescante y equilibrada. Perfecta para acompañar nuestras paellas.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-droplet"></i>
+                                        <span>330ml</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-thermometer"></i>
+                                        <span>Bien fría</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$8.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Agua Mineral con Gas -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/agua.jpg}" alt="Agua con Gas">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Agua Mineral con Gas</h4>
+                                <p class="producto-descripcion">
+                                    Agua mineral natural con gas, refrescante y perfecta para limpiar el paladar entre platos.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-droplet"></i>
+                                        <span>500ml</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-leaf"></i>
+                                        <span>Natural</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$5.000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================
+                    📌 Postres
+                ========================================================== -->
+                <div class="categoria-menu" data-categoria="postres">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-cake"></i> Postres
+                        <span class="cantidad-productos">3 productos</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <!-- Flan de Coco -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/flan-coco.jpg}" alt="Flan de Coco">
+                                <div class="producto-badge casero">
+                                    <i class="bx bx-home"></i> Casero
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Flan de Coco</h4>
+                                <p class="producto-descripcion">
+                                    Delicioso flan casero elaborado con coco fresco rallado y caramelo artesanal. Receta familiar transmitida por generaciones.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-leaf"></i>
+                                        <span>Artesanal</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-time"></i>
+                                        <span>Postre frío</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$12.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Crema Catalana -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/crema-catalana.jpg}" alt="Crema Catalana">
+                                <div class="producto-badge tradicional">
+                                    <i class="bx bx-bookmark"></i> Tradicional
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Crema Catalana</h4>
+                                <p class="producto-descripcion">
+                                    Postre tradicional catalán con crema pastelera aromatizada con canela y limón, coronada con azúcar caramelizado.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-flame"></i>
+                                        <span>Caramelizado</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-star"></i>
+                                        <span>Especialidad</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$14.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Churros con Chocolate -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/churros-chocolate.jpg}" alt="Churros con Chocolate">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Churros con Chocolate</h4>
+                                <p class="producto-descripcion">
+                                    Churros recién fritos, crujientes por fuera y tiernos por dentro, acompañados de chocolate caliente espeso tradicional español.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-fire"></i>
+                                        <span>Recién hecho</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-coffee"></i>
+                                        <span>Con chocolate</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$16.000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================
+                    📌 Aperitivos
+                ========================================================== -->
+                <div class="categoria-menu" data-categoria="aperitivos">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-cookie"></i> Aperitivos
+                        <span class="cantidad-productos">3 productos</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <!-- Tabla de Tapas -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/tabla-tapas.jpg}" alt="Tabla de Tapas">
+                                <div class="producto-badge compartir">
+                                    <i class="bx bx-group"></i> Para Compartir
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Tabla de Tapas</h4>
+                                <p class="producto-descripcion">
+                                    Selección de jamón ibérico, quesos manchegos curados, aceitunas aliñadas, panes artesanales y tomate rallado.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-group"></i>
+                                        <span>2-4 personas</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-award"></i>
+                                        <span>Productos selectos</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$28.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Gambas al Ajillo -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/gambas-ajillo.jpg}" alt="Gambas al Ajillo">
+                                <div class="producto-badge picante">
+                                    <i class="bx bx-chilli"></i> Picante
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4>Gambas al Ajillo</h4>
+                                <p class="producto-descripcion">
+                                    Langostinos frescos salteados con ajo laminado, guindilla seca y aceite de oliva virgen extra. Servido en cazuela de barro.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-fire"></i>
+                                        <span>Cazuela caliente</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-droplet"></i>
+                                        <span>Aceite virgen</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$22.000</div>
+                            </div>
+                        </div>
+
+                        <!-- Patatas Bravas -->
+                        <div class="producto-card">
+                            <div class="producto-imagen">
+                                <img th:src="@{/img/menú/patatas-bravas.jpg}" alt="Patatas Bravas">
+                            </div>
+                            <div class="producto-info">
+                                <h4>Patatas Bravas</h4>
+                                <p class="producto-descripcion">
+                                    Patatas cortadas en dados, fritas y acompañadas de salsa brava picante y alioli casero. Tapa clásica española.
+                                </p>
+                                <div class="producto-detalles">
+                                    <div class="detalle-item">
+                                        <i class="bx bx-chilli"></i>
+                                        <span>Salsa brava</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <i class="bx bx-droplet"></i>
+                                        <span>Alioli casero</span>
+                                    </div>
+                                </div>
+                                <div class="producto-precio">$15.000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+        📌 Botón Flotante - Menú
+    ========================================================== -->
+    <button class="floating-btn" th:onclick="|window.location.href='@{/usuarios/index-pedido}'|">
+        <i class='bx bx-cart'></i>
+        <span>Quiero hacer mi pedido</span>
+    </button>
+
+    <!-- ==========================================================
+        📌 JavaScript
+    ========================================================== -->
+    <script>
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Cerrar dropdown al hacer clic fuera
+        window.onclick = function(event) {
+            if (!event.target.closest('.user-profile-container')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+
+        function filtrarMenu(categoria) {
+            // Remover clase active de todos los botones
+            document.querySelectorAll('.filtro-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Agregar clase active al botón clickeado
+            event.target.classList.add('active');
+            
+            // Obtener todas las categorías
+            const categorias = document.querySelectorAll('.categoria-menu');
+            
+            // Mostrar/ocultar categorías según el filtro
+            categorias.forEach(cat => {
+                if (categoria === 'todos') {
+                    cat.style.display = 'block';
+                    cat.style.animation = 'fadeInUp 0.3s ease forwards';
+                } else {
+                    if (cat.dataset.categoria === categoria) {
+                        cat.style.display = 'block';
+                        cat.style.animation = 'fadeInUp 0.3s ease forwards';
+                    } else {
+                        cat.style.display = 'none';
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
