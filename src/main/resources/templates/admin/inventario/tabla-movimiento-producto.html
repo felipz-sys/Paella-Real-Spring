@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros de Movimientos - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/pedido-tabla.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}" class="active"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Contenido Principal - Movimientos
+        ========================================================== -->
+        <div class="contenido-principal">
+            <div class="seccion-superior">
+                <div class="encabezado">
+                    <h1><i class='bx bx-transfer-alt'></i> Registros de Movimientos</h1>
+                </div>
+
+                <!-- Mensaje de éxito (se mostrará con SweetAlert2 si existe) -->
+                <div th:if="${mensaje}" style="display:none;" id="flash-mensaje">
+                    <span th:text="${mensaje}"></span>
+                </div>
+
+                <!-- Barra de búsqueda y filtros -->
+                <div class="barra-busqueda">
+                    <div class="busqueda-container">
+                        <input type="text" id="buscar-movimiento" placeholder="Buscar por producto, empleado o motivo...">
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <div class="filtros-rapidos">
+                        <button class="btn-filtro active">
+                            <i class='bx bx-list-ul'></i> Todos
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-up-arrow-circle'></i> Entradas
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-down-arrow-circle'></i> Salidas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mensaje si no hay movimientos -->
+                <div th:if="${movimientos == null or movimientos.isEmpty()}" class="no-data-message">
+                    <i class='bx bx-transfer-alt'></i>
+                    <p>No hay movimientos registrados</p>
+                    <a th:href="@{/admin/inventario/movimiento/nuevo}" class="btn-agregar">
+                        <i class='bx bx-plus'></i> Registrar Primer Movimiento
+                    </a>
+                </div>
+
+                <!-- Grid de Tarjetas de Movimientos -->
+                <div class="cards-container">
+                    <!-- Iteración de movimientos -->
+                    <div th:each="movimiento : ${movimientos}" class="card" th:attr="data-tipo=${movimiento.tipoMovimiento}">
+                        <div class="card-header">
+                            <h3 th:text="${movimiento.producto.nom_produ}">Arroz Premium</h3>
+                            <span class="card-id" th:text="'ID: MOV-' + ${movimiento.id}">ID: MOV-001</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <div class="info-item">
+                                    <div class="info-icon telefono" th:style="${movimiento.tipoMovimiento != null and movimiento.tipoMovimiento.equalsIgnoreCase('entrada') ? 
+                                                   'background: linear-gradient(135deg, #27ae60, #229954);' : 
+                                                   'background: linear-gradient(135deg, #e74c3c, #c0392b);'}">
+                                        <i th:class="${movimiento.tipoMovimiento != null and movimiento.tipoMovimiento.equalsIgnoreCase('entrada') ? 
+                                                      'bx bx-up-arrow-circle' : 
+                                                      'bx bx-down-arrow-circle'}"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Tipo de Movimiento</p>
+                                        <p class="info-value">
+                                            <span th:class="${movimiento.tipoMovimiento != null and movimiento.tipoMovimiento.equalsIgnoreCase('entrada') ? 
+                                                            'estado-badge estado-activo' : 
+                                                            'estado-badge estado-inactivo'}" th:text="${movimiento.tipoMovimiento != null and movimiento.tipoMovimiento.equalsIgnoreCase('entrada') ? 'Entrada' : 'Salida'}">
+                                                Entrada
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon correo">
+                                        <i class='bx bx-comment-detail'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Motivo</p>
+                                        <p class="info-value" th:text="${movimiento.observacion}">Compra</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon direccion">
+                                        <i class='bx bx-calendar'></i>
+                                    </div>
+                                    <div class="info-content">
+                                            <p class="info-label">Fecha del Movimiento</p>
+                                            <p class="info-value" th:text="${movimiento.fechaMovimiento != null ? movimiento.fechaMovimiento.format(T(java.time.format.DateTimeFormatter).ofPattern('dd MMM yyyy')) : ''}">28 Nov 2025</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon estado">
+                                        <i class='bx bx-hash'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Cantidad</p>
+                                        <p class="info-value" th:style="${movimiento.tipoMovimiento == 'ENTRADA' ? 
+                                                      'color: #27ae60; font-weight: 700;' : 
+                                                      'color: #e74c3c; font-weight: 700;'}" th:text="${movimiento.tipoMovimiento == 'ENTRADA' ? 
+                                                     '+' + movimiento.cantidad : 
+                                                     '-' + movimiento.cantidad}">
+                                            +100 Kg
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon telefono">
+                                        <i class='bx bx-user'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Empleado Responsable</p>
+                                        <p class="info-value" th:text="${movimiento.empleado.nombre + ' ' + movimiento.empleado.apellido}">
+                                            Juan Pérez García
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="acciones">
+                            <a th:href="@{/admin/inventario/movimiento/editar/{id}(id=${movimiento.id})}" class="editar">
+                                <i class='bx bx-edit'></i> Editar
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+                
+                <!-- Script para búsqueda y filtros -->
+                <script>
+                    const buscarInput = document.getElementById('buscar-movimiento');
+                    const botonesFiltre = document.querySelectorAll('.btn-filtro');
+                    const tarjetas = document.querySelectorAll('.card');
+                    let filtroActual = 'todos';
+
+                    // Función auxiliar para obtener texto de un elemento
+                    function textFrom(card, selector) {
+                        const el = card.querySelector(selector);
+                        return el ? el.textContent.toLowerCase().trim() : '';
+                    }
+
+                    // Función para aplicar búsqueda y filtros
+                    function aplicarFiltros() {
+                        const termino = buscarInput ? buscarInput.value.toLowerCase() : '';
+
+                        tarjetas.forEach(card => {
+                            const producto = textFrom(card, 'h3');
+                            const motivo = textFrom(card, '.info-value:nth-of-type(2)'); // Motivo
+                            const empleado = textFrom(card, '.info-value:last-of-type'); // Empleado
+                            const tipo = (card.getAttribute('data-tipo') || '').toLowerCase();
+
+                            // Búsqueda por texto
+                            const coincidenBusqueda = !termino || [producto, motivo, empleado].some(field => field.includes(termino));
+
+                            // Filtro por tipo
+                            let coincidenFiltro = false;
+                            if (filtroActual === 'todos') {
+                                coincidenFiltro = true;
+                            } else if (filtroActual === 'entradas' && tipo === 'entrada') {
+                                coincidenFiltro = true;
+                            } else if (filtroActual === 'salidas' && tipo === 'salida') {
+                                coincidenFiltro = true;
+                            }
+
+                            // Mostrar u ocultar card
+                            card.style.display = (coincidenBusqueda && coincidenFiltro) ? '' : 'none';
+                        });
+                    }
+
+                    // Evento de búsqueda
+                    if (buscarInput) {
+                        buscarInput.addEventListener('input', aplicarFiltros);
+                    }
+
+                    // Eventos de filtros
+                    if (botonesFiltre.length > 0) {
+                        botonesFiltre.forEach(boton => {
+                            boton.addEventListener('click', function() {
+                                // Remover activo de todos
+                                botonesFiltre.forEach(b => b.classList.remove('active'));
+                                // Agregar activo al botón actual
+                                this.classList.add('active');
+
+                                // Determinar filtro
+                                const texto = this.textContent.toLowerCase().trim();
+                                if (texto.includes('todos')) {
+                                    filtroActual = 'todos';
+                                } else if (texto.includes('entradas')) {
+                                    filtroActual = 'entradas';
+                                } else if (texto.includes('salidas')) {
+                                    filtroActual = 'salidas';
+                                }
+
+                                aplicarFiltros();
+                            });
+                        });
+                    }
+                </script>
+                
+                <script th:if="${mensaje}">
+                    const mensaje = /*[[${mensaje}]]*/ '';
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Operación exitosa',
+                        text: mensaje,
+                        confirmButtonText: 'Aceptar'
+                    });
+                </script>
+            </div>
+        </div>
+    </aside>
+</body>
+
+</html>

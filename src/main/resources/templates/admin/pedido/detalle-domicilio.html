@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Domicilio - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/detalle-domicilio.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}" class="active"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Contenido Principal - Detalle Completo
+        ========================================================== -->
+        <div class="contenido-principal">
+            <div th:if="${domicilio == null}" class="no-data-message">
+                <i class='bx bx-error'></i>
+                <p>No se encontró el domicilio solicitado</p>
+                <a th:href="@{/admin/pedido/domicilio/lista}" class="btn-volver">Volver a Domicilios</a>
+            </div>
+
+            <div th:if="${domicilio != null}">
+                <div class="header-detalle">
+                <h1>
+                    <i class='bx bx-file-find'></i> Detalle de Domicilio <span th:text="'#DOM-' + ${domicilio.id_domi_pk}"></span>
+                </h1>
+                <a th:href="@{/admin/pedido/domicilio/lista}" class="btn-volver">
+                    <i class='bx bx-arrow-back'></i> Volver a Domicilios
+                </a>
+            </div>
+
+            <!-- ===============================
+                📁 Información Cliente
+            =================================-->
+            <div class="grid-detalle">
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-user'></i> Información del Cliente
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">Nombre Completo</p>
+                        <p class="info-valor" th:text="${domicilio.nom_clien + ' ' + domicilio.apellido_clien}">Juan Pérez García</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Teléfono</p>
+                        <p class="info-valor" th:text="${domicilio.tel_cliente}">300 123 4567</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Email</p>
+                        <p class="info-valor" th:text="${domicilio.correo_clien}">juan.perez@email.com</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Dirección de Entrega</p>
+                        <p class="info-valor" th:text="${domicilio.direc_domi + ' - ' + domicilio.nom_barrio}">Calle 123 #45-67, Chapinero<br>Bogotá D.C., Colombia</p>
+                    </div>
+                </div>
+
+                <!-- Estado del Pedido y Domicilio -->
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-info-circle'></i> Estado Actual
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">ID del Pedido</p>
+                        <p class="info-valor" th:text="'#PED-' + ${domicilio.id_pedido_pk}"></p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Estado del Pedido</p>
+                        <span class="estado-badge estado-listo" th:text="${domicilio.estado_pedido}">Listo para Envío</span>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Estado del Domicilio</p>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="estadoDomicilio" class="select-estado" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                                <option value="pendiente" th:selected="${domicilio.estado_domi == 'pendiente'}">Pendiente</option>
+                                <option value="en-camino" th:selected="${domicilio.estado_domi == 'en-camino'}">En Camino</option>
+                                <option value="entregado" th:selected="${domicilio.estado_domi == 'entregado'}">Entregado</option>
+                            </select>
+                            <button id="btnActualizarEstado" class="btn-actualizar" onclick="actualizarEstadoDomicilio()" style="padding: 8px 16px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                                <i class='bx bx-refresh'></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Fecha del Pedido</p>
+                        <p class="info-valor" th:text="${domicilio.fecha_pedido}">19 Nov 2025 - 13:45</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Hora de Entrega Programada</p>
+                        <p class="info-valor" th:text="${domicilio.fecha_domi + ' - ' + domicilio.hora_entrega_domi}">19 Nov 2025 - 14:30</p>
+                    </div>
+                </div>
+
+                <!-- Información de Pago -->
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-credit-card'></i> Información de Pago
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">Número de Factura</p>
+                        <p class="info-valor" th:text="'#FAC-' + ${domicilio.id_factu_pk}"></p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Estado del Pago</p>
+                        <span class="estado-badge estado-listo">Pagado</span>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Método de Pago</p>
+                        <div class="metodo-pago">
+                            <i class='bx bx-money'></i>
+                            <div>
+                                <strong th:text="${domicilio.nombre_metodo_pago ?: 'N/A'}">Nequi</strong><br>
+                                <span style="font-size: 13px; color: #666;">Confirmado</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Monto Pagado</p>
+                        <p class="info-valor" style="color: #27ae60; font-size: 20px; font-weight: 700;" th:text="'$' + ${#numbers.formatInteger(domicilio.total_con_domicilio, 1, 'DEFAULT')}">$117.000</p>
+                    </div>
+                </div>
+
+                <!-- Detalles del Pedido -->
+                <div class="seccion seccion-completa">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-food-menu'></i> Detalles del Pedido
+                    </h2>
+                    <table class="tabla-menus">
+                        <thead>
+                            <tr>
+                                <th>Menú</th>
+                                <th>Descripción</th>
+                                <th style="text-align: center;">Cantidad</th>
+                                <th style="text-align: right;">Precio Unit.</th>
+                                <th style="text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${items}">
+                                <td><strong th:text="${item.nom_menu}">Paella Valenciana</strong></td>
+                                <td th:text="${item.des_menu}">Arroz con pollo, conejo, judías verdes y azafrán</td>
+                                <td style="text-align: center;" th:text="${item.cantidad}">2</td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(item.precio_unitario, 1, 'DEFAULT')}">$35.000</td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(item.subtotal, 1, 'DEFAULT')}">$70.000</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="text-align: right;"><strong>Subtotal:</strong></td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(domicilio.total_pedido, 1, 'DEFAULT')}">$112.000</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="text-align: right;"><strong>Costo de Envío:</strong></td>
+                                <td style="text-align: right;">$5.000</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align: right;">TOTAL:</td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(domicilio.total_con_domicilio, 1, 'DEFAULT')}">$117.000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        function actualizarEstadoDomicilio() {
+            const nuevoEstado = document.getElementById('estadoDomicilio').value;
+            const idDomicilio = [[${domicilio.id_domi_pk}]];
+            
+            console.log('🔄 Actualizando estado del domicilio', idDomicilio, 'a:', nuevoEstado);
+            
+            fetch('/admin/pedido/domicilio/actualizar-estado', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    idDomicilio: idDomicilio,
+                    nuevoEstado: nuevoEstado
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('✅ Estado actualizado correctamente');
+                    alert('Estado del domicilio actualizado correctamente');
+                    // Recargar la página para ver los cambios
+                    location.reload();
+                } else {
+                    console.error('❌ Error al actualizar:', data.message);
+                    alert('Error al actualizar el estado: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error en la solicitud:', error);
+                alert('Error al conectar con el servidor');
+            });
+        }
+
+        function getCSRFToken() {
+            const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            return token || '';
+        }
+    </script>
+            
+            fetch('/admin/pedido/domicilio/actualizar-estado', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    idDomicilio: idDomicilio,
+                    nuevoEstado: nuevoEstado
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('✅ Estado actualizado correctamente');
+                    alert('Estado del domicilio actualizado correctamente');
+                    // Recargar la página para ver los cambios
+                    location.reload();
+                } else {
+                    console.error('❌ Error al actualizar:', data.message);
+                    alert('Error al actualizar el estado: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error en la solicitud:', error);
+                alert('Error al conectar con el servidor');
+            });
+        }
+
+        function getCSRFToken() {
+            const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            return token || '';
+        }
+    </script>
+</body>
+
+</html>

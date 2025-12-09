@@ -5,6 +5,7 @@ Menú Del Restaurante
 Interfaz para los Usuarios
 =========================================
 */
+
 :root {
     --primary: #7f0404;
     --primary-light: #a61a1a;
@@ -19,9 +20,9 @@ Interfaz para los Usuarios
     --bg-primary: #ffffff;
     --bg-secondary: #f8f9fa;
     --bg-light: #f0f2f5;
-    --shadow: 0 1px 3px rgba(0,0,0,0.08);
-    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.1);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
     --border-radius: 12px;
     --transition: all 0.2s ease;
 }
@@ -40,7 +41,9 @@ body {
     overflow-x: hidden;
 }
 
+
 /* ========== HEADER ========== */
+
 .header {
     background: var(--white);
     border-bottom: 1px solid #e8eaed;
@@ -127,7 +130,9 @@ body {
     border: 2px solid var(--white);
 }
 
+
 /* ========== USER PROFILE ========== */
+
 .user-profile-container {
     position: relative;
 }
@@ -178,7 +183,9 @@ body {
     color: var(--text-muted);
 }
 
+
 /* ========== DROPDOWN MENU ========== */
+
 .user-dropdown {
     position: absolute;
     top: calc(100% + 10px);
@@ -276,7 +283,9 @@ body {
     background: rgba(127, 4, 4, 0.08);
 }
 
+
 /* ========== CONTENIDO PRINCIPAL ========== */
+
 .contenido-principal {
     max-width: 1400px;
     margin: 0 auto;
@@ -318,7 +327,9 @@ body {
     font-size: 1.1rem;
 }
 
+
 /* ========== FILTROS DE MENÚ ========== */
+
 .filtros-menu {
     display: flex;
     gap: 1rem;
@@ -358,7 +369,9 @@ body {
     font-size: 1.2rem;
 }
 
+
 /* ========== CARTA DE MENÚS ========== */
+
 .carta-menus {
     width: 100%;
 }
@@ -395,7 +408,9 @@ body {
     color: var(--text-muted);
 }
 
+
 /* ========== GRID DE PRODUCTOS ========== */
+
 .grid-productos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -533,7 +548,9 @@ body {
     text-align: right;
 }
 
+
 /* ========== BOTÓN FLOTANTE ========== */
+
 .floating-btn {
     position: fixed;
     bottom: 25px;
@@ -564,7 +581,9 @@ body {
     font-size: 1.3rem;
 }
 
+
 /* ========== ANIMACIONES ========== */
+
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -584,70 +603,59 @@ body {
     animation: fadeInUp 0.3s ease forwards;
 }
 
+
 /* ========== RESPONSIVE ========== */
+
 @media (max-width: 768px) {
     .header-container {
         padding: 1rem;
     }
-
     .logo span {
         display: none;
     }
-
     .logo img {
         height: 40px;
         width: 40px;
     }
-
     .user-info {
         display: none;
     }
-
     .contenido-principal {
         padding: 1rem;
     }
-
     .seccion-superior {
         padding: 1.5rem;
     }
-
     .encabezado h1 {
         font-size: 2rem;
         flex-direction: column;
         gap: 0.5rem;
     }
-
     .filtros-menu {
         flex-direction: column;
         align-items: stretch;
     }
-
     .filtro-btn {
         justify-content: center;
     }
-
     .grid-productos {
         grid-template-columns: 1fr;
     }
-
     .titulo-categoria {
         font-size: 1.5rem;
         flex-direction: column;
         align-items: flex-start;
         gap: 0.5rem;
     }
-
     .floating-btn {
         bottom: 20px;
         right: 20px;
         padding: 0.75rem 1.5rem;
         font-size: 0.9rem;
     }
-
     .floating-btn span {
         display: none;
     }
-
     .floating-btn i {
         font-size: 1.8rem;
     }
@@ -657,15 +665,12 @@ body {
     .producto-imagen {
         height: 180px;
     }
-
     .producto-info {
         padding: 1rem;
     }
-
     .producto-info h4 {
         font-size: 1.1rem;
     }
-
     .producto-precio {
         font-size: 1.2rem;
     }

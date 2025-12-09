@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/mis-pedidos.css}">
+</head>
+
+<body>
+    <!-- ==========================================================
+        📌 Header - Barra del Usuario
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name" th:text="${currentUserFullName}">Usuario</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" th:alt="${currentUserFullName}" alt="Usuario">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name" th:text="${currentUserFullName}">Usuario</span>
+                                <span class="dropdown-email" th:text="${currentUserEmail}">email@dominio.com</span>
+                            </div>
+                        </div>
+
+                        <div class="dropdown-divider"></div>
+
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/usuario/inicio}'|">
+                                <i class='bx bx-home'></i>
+                                <span>Inicio</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/mis-pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/carta}'|">
+                                <i class='bx bx-food-menu'></i>
+                                <span>Ver Carta</span>
+                            </li>
+                        </ul>
+
+                        <div class="dropdown-divider"></div>
+
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/logout}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================
+     📌 Contenido Principal - Mis Pedidos
+    ========================================================== -->
+    <div class="main-container">
+        <div class="pedidos-header">
+            <div class="header-content">
+                <h1><i class='bx bx-receipt'></i> Mis Pedidos</h1>
+                <p>Revisa el estado y detalles de todos tus pedidos</p>
+            </div>
+            <button class="btn-nuevo-pedido" th:onclick="|window.location.href='@{/usuario/carta}'|">
+                <i class='bx bx-plus-circle'></i>
+                Nuevo Pedido
+            </button>
+        </div>
+
+        <!-- Filtros de Estado -->
+        <div class="filtros-pedidos">
+            <button class="filtro-btn active" onclick="filtrarPedidos('todos')">
+                <i class='bx bx-list-ul'></i> Todos
+            </button>
+            <button class="filtro-btn" onclick="filtrarPedidos('pendiente')">
+                <i class='bx bx-time-five'></i> Pendientes
+            </button>
+            <button class="filtro-btn" onclick="filtrarPedidos('preparado')">
+                <i class='bx bx-food-menu'></i> En Preparación
+            </button>
+            <button class="filtro-btn" onclick="filtrarPedidos('listo')">
+                <i class='bx bx-check-circle'></i> Listos
+            </button>
+            <button class="filtro-btn" onclick="filtrarPedidos('entregado')">
+                <i class='bx bx-package'></i> Entregados
+            </button>
+            <button class="filtro-btn" onclick="filtrarPedidos('cancelado')">
+                <i class='bx bx-x-circle'></i> Cancelados
+            </button>
+        </div>
+
+        <!-- Lista de Pedidos -->
+        <div class="pedidos-lista">
+            <!-- Pedido 1 - Ejemplo con datos de BD -->
+            <div class="pedido-card" data-estado="entregado">
+                <div class="pedido-header">
+                    <div class="pedido-numero">
+                        <i class='bx bx-hash'></i>
+                        <span>Pedido #001</span>
+                    </div>
+                    <div class="pedido-estado estado-entregado">
+                        <i class='bx bx-check-circle'></i> Entregado
+                    </div>
+                </div>
+
+                <div class="pedido-info">
+                    <div class="info-item">
+                        <i class='bx bx-calendar'></i>
+                        <div class="info-texto">
+                            <span class="info-label">Fecha</span>
+                            <span class="info-valor">15 Nov 2024</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-time-five'></i>
+                        <div class="info-texto">
+                            <span class="info-label">Hora</span>
+                            <span class="info-valor">14:30 PM</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-store'></i>
+                        <div class="info-texto">
+                            <span class="info-label">Tipo</span>
+                            <span class="info-valor">Domicilio</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-money'></i>
+                        <div class="info-texto">
+                            <span class="info-label">Total</span>
+                            <span class="info-valor precio-total">$85,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pedido-items">
+                    <h4><i class='bx bx-food-menu'></i> Items del Pedido</h4>
+                    <div class="items-lista">
+                        <div class="item">
+                            <img th:src="@{/img/menus/paella-valenciana.jpg}" alt="Paella Valenciana">
+                            <div class="item-info">
+                                <span class="item-nombre">Paella Valenciana</span>
+                                <span class="item-cantidad">x2</span>
+                            </div>
+                            <span class="item-precio">$60,000</span>
+                        </div>
+                        <div class="item">
+                            <img th:src="@{/img/menus/sangria.jpg}" alt="Sangría">
+                            <div class="item-info">
+                                <span class="item-nombre">Sangría Española</span>
+                                <span class="item-cantidad">x1</span>
+                            </div>
+                            <span class="item-precio">$25,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pedido-acciones">
+                    <button class="btn-accion btn-factura" onclick="descargarFactura(1)">
+                        <i class='bx bx-download'></i>
+                        Factura
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mensaje cuando no hay pedidos -->
+            <div class="sin-pedidos" style="display: none;">
+                <i class='bx bx-receipt'></i>
+                <h3>No tienes pedidos aún</h3>
+                <p>Explora nuestro menú y realiza tu primer pedido</p>
+                <button class="btn-ver-menu" th:onclick="|window.location.href='@{/usuario/carta}'|">
+                <i class='bx bx-food-menu'></i>
+                Ver Menú
+            </button>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+        📌 JavaScript
+    ========================================================== -->
+        <script th:inline="javascript">
+            function toggleUserMenu() {
+                const dropdown = document.getElementById('userDropdown');
+                dropdown.classList.toggle('show');
+            }
+
+            // Cerrar dropdown al hacer clic fuera
+            window.onclick = function(event) {
+                if (!event.target.closest('.user-profile-container')) {
+                    const dropdown = document.getElementById('userDropdown');
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                }
+            }
+        </script>
+</body>
+
+</html>

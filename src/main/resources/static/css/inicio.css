@@ -1,24 +1,26 @@
-/* 
+/*
 =========================================
 Inicio
 -----------------------------------------
 Estilos para la página de bienvenida
 =========================================
 */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     height: 100%;
     overflow: hidden;
 }
 
 body {
     font-family: 'Roboto', sans-serif;
-    background-image: url('../../assets/img/inicio-fondo.png');
+    background-image: url('/img/inicio-fondo.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -117,20 +119,16 @@ h1 {
     .hero {
         padding: 40px 20px;
     }
-
     .logo-container {
         width: 120px;
         height: 120px;
     }
-
     h1 {
         font-size: 48px;
     }
-
     h2 {
         font-size: 22px;
     }
-
     .description {
         font-size: 16px;
     }

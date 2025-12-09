@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Carrito</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/carrito.css}">
+</head>
+
+<body>
+    <!-- ==========================================================
+        📌 Header - Barra del Usuario
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name" th:text="${currentUserFullName}">Usuario</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" th:alt="${currentUserFullName}" alt="Usuario">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name" th:text="${currentUserFullName}">Usuario</span>
+                                <span class="dropdown-email" th:text="${currentUserEmail}">email@dominio.com</span>
+                            </div>
+                        </div>
+
+                        <div class="dropdown-divider"></div>
+
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/usuario/inicio}'|">
+                                <i class='bx bx-home'></i>
+                                <span>Inicio</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/mis-pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/carta}'|">
+                                <i class='bx bx-food-menu'></i>
+                                <span>Ver Carta</span>
+                            </li>
+                        </ul>
+
+                        <div class="dropdown-divider"></div>
+
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/logout}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================
+        🛒 Panel Carrito
+    ========================================================== -->
+    <div class="carrito-panel" id="carritoPanel">
+        <div class="carrito-header">
+            <h3><i class='bx bx-cart'></i> Mi Carrito</h3>
+            <button class="close-carrito" onclick="toggleCarrito()">
+                <i class='bx bx-x'></i>
+            </button>
+        </div>
+
+        <div class="carrito-contenido" id="carritoContenido">
+            <!-- se agrega automaticamnete -->
+        </div>
+
+        <div class="carrito-vacio" id="carritoVacio">
+            <i class='bx bx-cart-alt'></i>
+            <p>Tu carrito está vacío</p>
+            <span>Agrega productos para continuar</span>
+        </div>
+
+        <div class="carrito-footer" id="carritoFooter" style="display: none;">
+            <div class="carrito-total">
+                <span>Total:</span>
+                <span class="total-precio" id="totalPrecio">$0</span>
+            </div>
+            <button class="btn-procesar-pedido" onclick="procesarPedido()">
+                <i class='bx bx-check-circle'></i> Procesar Pedido
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="carrito-overlay" id="carritoOverlay" onclick="toggleCarrito()"></div>
+
+    <!-- ===============================
+        📌 Contenido Principal
+    =================================-->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <!-- Mensajes de alerta -->
+            <div th:if="${success}" class="alert alert-success">
+                <i class='bx bx-check-circle'></i>
+                <span th:text="${success}"></span>
+            </div>
+
+            <div class="encabezado">
+                <h1><i class="bx bx-book-open"></i> Selecciona tus Productos</h1>
+                <p>Agrega los productos que deseas ordenar</p>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filtros-menu">
+                <button class="filtro-btn active" onclick="filtrarMenu('todos')">
+                    <i class="bx bx-grid-alt"></i> Ver Todo
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('principales')">
+                    <i class="bx bx-dish"></i> Paellas
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('bebidas')">
+                    <i class="bx bx-drink"></i> Bebidas
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('postres')">
+                    <i class="bx bx-cake"></i> Postres
+                </button>
+                <button class="filtro-btn" onclick="filtrarMenu('aperitivos')">
+                    <i class="bx bx-cookie"></i> Aperitivos
+                </button>
+            </div>
+
+            <!-- ===============================
+                📌 Carta Menú
+            =================================-->
+            <div class="carta-menus">
+                <!-- Platos Principales -->
+                <div class="categoria-menu" data-categoria="principales">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-dish"></i> Platos Principales
+                        <span class="cantidad-productos">Paellas y arroces</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <div class="producto-card" th:each="menu : ${menus}" th:if="${menu.id_tipo_menu_fk == 1}">
+                            <div class="producto-imagen">
+                                <img th:src="@{'/' + ${menu.img_menu}}" th:alt="${menu.nom_menu}" onerror="this.src='https://via.placeholder.com/400x300/FF6B6B/FFFFFF?text=Paella'">
+                                <div class="add-to-cart-overlay">
+                                    <button class="btn-add-cart" th:data-id="${menu.id_menu_pk}" th:data-nombre="${menu.nom_menu}" th:data-precio="${menu.precio_menu}" th:data-imagen="${'/' + menu.img_menu}">
+                                        <i class='bx bx-plus'></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4 th:text="${menu.nom_menu}">Nombre del menú</h4>
+                                <p class="producto-descripcion" th:text="${menu.des_menu}">
+                                    Descripción del menú
+                                </p>
+                                <div class="producto-precio" th:text="'$' + ${#numbers.formatDecimal(menu.precio_menu, 0, 'COMMA', 0, 'POINT')}">
+                                    $45.000
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bebidas -->
+                <div class="categoria-menu" data-categoria="bebidas">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-drink"></i> Bebidas
+                        <span class="cantidad-productos">Refrescos y vinos</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <div class="producto-card" th:each="menu : ${menus}" th:if="${menu.id_tipo_menu_fk == 2}">
+                            <div class="producto-imagen">
+                                <img th:src="@{'/' + ${menu.img_menu}}" th:alt="${menu.nom_menu}" onerror="this.src='https://via.placeholder.com/400x300/4ECDC4/FFFFFF?text=Bebida'">
+                                <div class="add-to-cart-overlay">
+                                    <button class="btn-add-cart" th:data-id="${menu.id_menu_pk}" th:data-nombre="${menu.nom_menu}" th:data-precio="${menu.precio_menu}" th:data-imagen="${'/' + menu.img_menu}">
+                                        <i class='bx bx-plus'></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4 th:text="${menu.nom_menu}">Nombre de la bebida</h4>
+                                <p class="producto-descripcion" th:text="${menu.des_menu}">
+                                    Descripción de la bebida
+                                </p>
+                                <div class="producto-precio" th:text="'$' + ${#numbers.formatDecimal(menu.precio_menu, 0, 'COMMA', 0, 'POINT')}">
+                                    $18.000
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Postres -->
+                <div class="categoria-menu" data-categoria="postres">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-cake"></i> Postres
+                        <span class="cantidad-productos">Dulces tradicionales</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <div class="producto-card" th:each="menu : ${menus}" th:if="${menu.id_tipo_menu_fk == 3}">
+                            <div class="producto-imagen">
+                                <img th:src="@{'/' + ${menu.img_menu}}" th:alt="${menu.nom_menu}" onerror="this.src='https://via.placeholder.com/400x300/FFE66D/FFFFFF?text=Postre'">
+                                <div class="add-to-cart-overlay">
+                                    <button class="btn-add-cart" th:data-id="${menu.id_menu_pk}" th:data-nombre="${menu.nom_menu}" th:data-precio="${menu.precio_menu}" th:data-imagen="${'/' + menu.img_menu}">
+                                        <i class='bx bx-plus'></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4 th:text="${menu.nom_menu}">Nombre del postre</h4>
+                                <p class="producto-descripcion" th:text="${menu.des_menu}">
+                                    Descripción del postre
+                                </p>
+                                <div class="producto-precio" th:text="'$' + ${#numbers.formatDecimal(menu.precio_menu, 0, 'COMMA', 0, 'POINT')}">
+                                    $12.000
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aperitivos -->
+                <div class="categoria-menu" data-categoria="aperitivos">
+                    <h2 class="titulo-categoria">
+                        <i class="bx bx-cookie"></i> Aperitivos
+                        <span class="cantidad-productos">Tapas españolas</span>
+                    </h2>
+                    <div class="grid-productos">
+                        <div class="producto-card" th:each="menu : ${menus}" th:if="${menu.id_tipo_menu_fk == 4}">
+                            <div class="producto-imagen">
+                                <img th:src="@{'/' + ${menu.img_menu}}" th:alt="${menu.nom_menu}" onerror="this.src='https://via.placeholder.com/400x300/A8E6CF/FFFFFF?text=Aperitivo'">
+                                <div class="add-to-cart-overlay">
+                                    <button class="btn-add-cart" th:data-id="${menu.id_menu_pk}" th:data-nombre="${menu.nom_menu}" th:data-precio="${menu.precio_menu}" th:data-imagen="${'/' + menu.img_menu}">
+                                        <i class='bx bx-plus'></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="producto-info">
+                                <h4 th:text="${menu.nom_menu}">Nombre del aperitivo</h4>
+                                <p class="producto-descripcion" th:text="${menu.des_menu}">
+                                    Descripción del aperitivo
+                                </p>
+                                <div class="producto-precio" th:text="'$' + ${#numbers.formatDecimal(menu.precio_menu, 0, 'COMMA', 0, 'POINT')}">
+                                    $22.000
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Input oculto con el ID del pedido -->
+    <input type="hidden" id="idPedidoActual" th:value="${idPedido}">
+
+    <script th:src="@{/js/carrito.js}"></script>
+
+    <!-- ==========================================================
+        📌 JavaScript
+    ========================================================== -->
+    <script>
+        // Agregar event listeners a todos los botones de agregar al carrito
+        document.addEventListener('DOMContentLoaded', function() {
+            const botonesAgregar = document.querySelectorAll('.btn-add-cart');
+
+            botonesAgregar.forEach(boton => {
+                boton.addEventListener('click', function() {
+                    const idMenu = this.getAttribute('data-id');
+                    const nombre = this.getAttribute('data-nombre');
+                    const precio = this.getAttribute('data-precio');
+                    const imagen = this.getAttribute('data-imagen');
+
+                    agregarAlCarrito(idMenu, nombre, precio, imagen);
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

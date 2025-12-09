@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Evento - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/detalle-domicilio.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- CSRF token meta sólo si está disponible en el contexto -->
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}" />
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/empleado/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/empleado/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/empleado/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/empleado/pedido}" class="active"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/empleado/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/empleado/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Contenido Principal - Detalle Completo
+        ========================================================== -->
+        <div class="contenido-principal">
+            <!-- Header -->
+            <div class="header-detalle">
+                <h1>
+                    <i class='bx bx-calendar-event'></i> Detalle de Evento #EVT-<span th:text="${evento.id_evento_pk}">001</span>
+                </h1>
+                <a th:href="@{/empleado/pedido/evento/lista}" class="btn-volver">
+                    <i class='bx bx-arrow-back'></i> Volver a Eventos
+                </a>
+            </div>
+
+            <!-- ===============================
+                📁 Información Cliente
+            =================================-->
+            <div class="grid-detalle">
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-user'></i> Información del Cliente
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">Nombre Completo</p>
+                        <p class="info-valor" th:text="${evento.nom_clien} + ' ' + ${evento.apellido_clien}">Juan Pérez García</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Teléfono</p>
+                        <p class="info-valor" th:text="${evento.tel_cliente}">300 123 4567</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Email</p>
+                        <p class="info-valor" th:text="${evento.correo_clien}">juan.perez@email.com</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Dirección de Entrega</p>
+                        <p class="info-valor" th:text="${evento.direc_clien}">Calle 123 #45-67, Chapinero<br>Bogotá D.C., Colombia</p>
+                    </div>
+                </div>
+
+                <!-- Información del Evento -->
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-calendar-check'></i> Información del Evento
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">Nombre del Evento</p>
+                        <p class="info-valor" th:text="${evento.nom_evento}">Boda de Carlos & María</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Tipo de Evento</p>
+                        <p class="info-valor" th:text="${evento.nom_tipo_evento}">Boda</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Fecha del Evento</p>
+                        <p class="info-valor" th:text="${evento.fecha_evento}">30 Nov 2025</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Horario</p>
+                        <p class="info-valor" th:text="${evento.hora_inicio_evento} + ' - ' + ${evento.hora_fin_evento}">15:00 - 22:00</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Ubicación</p>
+                        <p class="info-valor" th:text="${evento.ubi_evento}">Salón Principal - La Paella Real</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Número de Invitados</p>
+                        <p class="info-valor" th:text="${evento.cant_invi_evento} + ' personas'">120 personas</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Mesa Asignada</p>
+                        <p class="info-valor" th:text="'Mesa #' + ${evento.num_mesa} + ' - Capacidad: ' + ${evento.capa_mesa} + ' personas'">Mesa #5 - Capacidad: 150 personas</p>
+                    </div>
+                </div>
+
+                <!-- Estado del Evento -->
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-info-circle'></i> Estado del Evento
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">Estado Actual</p>
+                        <span class="estado-badge" th:classappend="${'estado-' + evento.estado_evento}" th:text="${evento.estado_evento}">Aprobado</span>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Actualizar Estado del Evento</p>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="estadoEvento" class="select-estado" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                                <option value="pendiente" th:selected="${evento.estado_evento == 'pendiente'}">Pendiente</option>
+                                <option value="en revisión" th:selected="${evento.estado_evento == 'en revisión'}">En Revisión</option>
+                                <option value="aprobado" th:selected="${evento.estado_evento == 'aprobado'}">Aprobado</option>
+                                <option value="rechazado" th:selected="${evento.estado_evento == 'rechazado'}">Rechazado</option>
+                                <option value="programado" th:selected="${evento.estado_evento == 'programado'}">Programado</option>
+                                <option value="en progreso" th:selected="${evento.estado_evento == 'en progreso'}">En Progreso</option>
+                                <option value="finalizado" th:selected="${evento.estado_evento == 'finalizado'}">Finalizado</option>
+                                <option value="cancelado" th:selected="${evento.estado_evento == 'cancelado'}">Cancelado</option>
+                            </select>
+                            <button id="btnActualizarEstado" class="btn-actualizar" onclick="actualizarEstadoEvento()" style="padding: 8px 16px; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                                <i class='bx bx-check'></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de Pago -->
+                <div class="seccion">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-credit-card'></i> Información de Pago
+                    </h2>
+                    <div class="info-grupo">
+                        <p class="info-label">Número de Factura</p>
+                        <p class="info-valor" th:text="'#FAC-2025-' + ${evento.id_evento_pk}">#FAC-2025-010</p>
+                    </div>
+                    <div class="info-grupo">
+                        <p class="info-label">Método de Pago</p>
+                        <div class="metodo-pago">
+                            <i class='bx bx-credit-card'></i>
+                            <div>
+                                <strong>Transferencia Bancaria - Banco de Bogotá</strong><br>
+                                <span style="font-size: 13px; color: #666;">Confirmado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles del Pedido -->
+                <div class="seccion seccion-completa" th:if="${evento.id_pedido_evento_fk != null}">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-food-menu'></i> Detalles del Pedido (#PED-<span th:text="${evento.id_pedido_evento_fk}"></span>)
+                    </h2>
+                    <table class="tabla-menus">
+                        <thead>
+                            <tr>
+                                <th>Menú</th>
+                                <th>Descripción</th>
+                                <th style="text-align: center;">Cantidad</th>
+                                <th style="text-align: right;">Precio Unit.</th>
+                                <th style="text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody th:if="${detallesPedido != null and !detallesPedido.isEmpty()}">
+                            <tr th:each="item : ${detallesPedido}">
+                                <td><strong th:text="${item.nom_menu}">Paella Mixta</strong></td>
+                                <td th:text="${item.desc_menu}">Descripción del menú</td>
+                                <td style="text-align: center;" th:text="${item.cant_item}">120</td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(item.precio_unitario, 1, 'DEFAULT')}">$35.000</td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(item.subtotal_item, 1, 'DEFAULT')}">$4.200.000</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align: right;"><strong>TOTAL:</strong></td>
+                                <td style="text-align: right;" th:text="'$' + ${#numbers.formatInteger(totalPedido, 1, 'DEFAULT')}">$8.540.000</td>
+                            </tr>
+                        </tbody>
+                        <tbody th:if="${detallesPedido == null or detallesPedido.isEmpty()}">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px;">
+                                    <p style="color: #999;">Cargando información del pedido...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Sin Pedido -->
+                <div class="seccion seccion-completa" th:if="${evento.id_pedido_evento_fk == null}">
+                    <h2 class="seccion-titulo">
+                        <i class='bx bx-food-menu'></i> Detalles del Pedido
+                    </h2>
+                    <table class="tabla-menus">
+                        <thead>
+                            <tr>
+                                <th>Menú</th>
+                                <th>Descripción</th>
+                                <th style="text-align: center;">Cantidad</th>
+                                <th style="text-align: right;">Precio Unit.</th>
+                                <th style="text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px;">
+                                    <p style="color: #999;">No hay pedido asociado a este evento</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        function actualizarEstadoEvento() {
+            const nuevoEstado = document.getElementById('estadoEvento').value;
+            const idEvento = [[${evento.id_evento_pk}]];
+            
+            console.log('🔄 Actualizando estado del evento', idEvento, 'a:', nuevoEstado);
+            
+            fetch('/empleado/pedido/evento/actualizar-estado', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    idEvento: idEvento,
+                    nuevoEstado: nuevoEstado
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('✅ Estado actualizado correctamente');
+                    alert('Estado del evento actualizado correctamente');
+                    location.reload();
+                } else {
+                    console.error('❌ Error al actualizar:', data.message);
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error en la solicitud:', error);
+                alert('Error al conectar con el servidor');
+            });
+        }
+
+        function getCSRFToken() {
+            const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            return token || '';
+        }
+    </script>
+</body>
+
+</html>

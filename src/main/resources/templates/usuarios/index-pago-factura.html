@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout y Pago - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/pago-factura.css}">
+</head>
+
+<body>
+    <!-- ==========================================================
+        📌 Header - Barra del Usuario
+    ========================================================== -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="La Paella Real">
+                <span>La Paella Real</span>
+            </div>
+
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">2</span>
+                </button>
+
+                <div class="user-profile-container">
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
+                        <div class="user-info">
+                            <span class="user-name" th:text="${currentUserFullName}">Usuario</span>
+                            <span class="user-role">Cliente</span>
+                        </div>
+                        <i class='bx bx-chevron-down'></i>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <img th:src="@{/img/foto-perfil.jpg}" th:alt="${currentUserFullName}" alt="Usuario">
+                            <div class="dropdown-user-info">
+                                <span class="dropdown-name" th:text="${currentUserFullName}">Usuario</span>
+                                <span class="dropdown-email" th:text="${currentUserEmail}">email@dominio.com</span>
+                            </div>
+                        </div>
+
+                        <div class="dropdown-divider"></div>
+
+                        <ul class="dropdown-menu">
+                            <li th:onclick="|window.location.href='@{/usuario/inicio}'|">
+                                <i class='bx bx-home'></i>
+                                <span>Inicio</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/perfil}'|">
+                                <i class='bx bx-user'></i>
+                                <span>Mi Perfil</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/mis-pedidos}'|">
+                                <i class='bx bx-receipt'></i>
+                                <span>Mis Pedidos</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/carta}'|">
+                                <i class='bx bx-food-menu'></i>
+                                <span>Ver Carta</span>
+                            </li>
+                        </ul>
+
+                        <div class="dropdown-divider"></div>
+
+                        <ul class="dropdown-menu">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/logout}'|">
+                                <i class='bx bx-log-out'></i>
+                                <span>Cerrar Sesión</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="contenido-principal">
+
+            <div class="pasos-checkout">
+                <div class="paso completado">
+                    <div class="paso-numero">
+                        <i class='bx bx-check'></i>
+                    </div>
+                    <span class="paso-texto">Carrito</span>
+                </div>
+                <div class="paso-linea completada"></div>
+                <div class="paso activo">
+                    <div class="paso-numero">2</div>
+                    <span class="paso-texto">Pago</span>
+                </div>
+                <div class="paso-linea"></div>
+                <div class="paso">
+                    <div class="paso-numero">3</div>
+                    <span class="paso-texto">Confirmación</span>
+                </div>
+            </div>
+
+            <div class="contenido-checkout">
+                <div class="seccion-formulario">
+                    <div class="seccion-superior">
+                        <div class="encabezado">
+                            <h1><i class='bx bx-credit-card'></i> Información de Pago</h1>
+                            <p>Completa los datos para finalizar tu compra</p>
+                        </div>
+
+                        <div class="formulario">
+                            <!-- FORMULARIO CON THYMELEAF -->
+                            <form class="form" id="formPago" th:action="@{/usuario/factura/procesar}" method="post">
+
+                                <!-- SOLO 3 MÉTODOS DE PAGO -->
+                                <div class="grupo-campos">
+                                    <h3 class="titulo-seccion">
+                                        <i class='bx bx-wallet'></i> Método de Pago
+                                    </h3>
+
+                                    <div class="metodos-pago-grid">
+                                        <!-- EFECTIVO -->
+                                        <label class="metodo-pago-card">
+                                            <input type="radio" name="id_met_pago_fk" value="1" onchange="mostrarCamposPago('efectivo')" required>
+                                            <div class="metodo-contenido">
+                                                <i class='bx bx-money'></i>
+                                                <span class="metodo-nombre">Efectivo</span>
+                                                <span class="metodo-desc">Pago contraentrega</span>
+                                            </div>
+                                            <div class="metodo-check">
+                                                <i class='bx bx-check-circle'></i>
+                                            </div>
+                                        </label>
+
+                                        <!-- NEQUI -->
+                                        <label class="metodo-pago-card">
+                                            <input type="radio" name="id_met_pago_fk" value="2" onchange="mostrarCamposPago('nequi')" required>
+                                            <div class="metodo-contenido">
+                                                <i class='bx bx-mobile-alt'></i>
+                                                <span class="metodo-nombre">Nequi</span>
+                                                <span class="metodo-desc">Transferencia Nequi</span>
+                                            </div>
+                                            <div class="metodo-check">
+                                                <i class='bx bx-check-circle'></i>
+                                            </div>
+                                        </label>
+
+                                        <!-- TARJETA -->
+                                        <label class="metodo-pago-card">
+                                            <input type="radio" name="id_met_pago_fk" value="3" onchange="mostrarCamposPago('tarjeta')" required>
+                                            <div class="metodo-contenido">
+                                                <i class='bx bx-credit-card'></i>
+                                                <span class="metodo-nombre">Tarjeta</span>
+                                                <span class="metodo-desc">Débito o Crédito</span>
+                                            </div>
+                                            <div class="metodo-check">
+                                                <i class='bx bx-check-circle'></i>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Campos específicos según el método de pago -->
+                                <div id="campos-pago-especificos">
+                                    <!-- Se llenarán dinámicamente con JavaScript -->
+                                </div>
+
+                                <!-- ✅ CAMPOS OCULTOS CORREGIDOS -->
+                                <input type="hidden" name="id_clien_factu_fk" th:value="${idCliente}">
+                                <input type="hidden" name="id_pedido_factu_fk" th:value="${idPedido}">
+                                <input type="hidden" name="total_factu" th:value="${totalFinal}" id="total_factu_input">
+                                <input type="hidden" name="monto_pago" th:value="${totalFinal}" id="monto_pago_input">
+
+                                <!-- Botones -->
+                                <div class="separador-botones">
+                                    <div class="button">
+                                        <button type="button" class="btn-secundario" th:onclick="'window.location.href=\'/usuario/carrito?idPedido=' + ${idPedido} + '\''">
+                                            <i class='bx bx-arrow-back'></i> Volver al Carrito
+                                        </button>
+                                        <button type="submit" class="btn-primario">
+                                            <i class='bx bx-check-circle'></i> Confirmar y Pagar
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seccion-resumen">
+                    <div class="resumen-card">
+                        <h2 class="resumen-titulo">
+                            <i class='bx bx-receipt'></i> Resumen del Pedido
+                        </h2>
+
+                        <div class="resumen-items" id="resumenItems">
+                            <!-- Items del carrito desde Thymeleaf -->
+                            <div th:if="${itemsCarrito != null and !itemsCarrito.isEmpty()}">
+                                <div th:each="item : ${itemsCarrito}" class="resumen-item">
+                                    <div class="item-info">
+                                        <span class="item-cantidad" th:text="${item.cant_detalle_pedi_menu + 'x'}">1x</span>
+                                        <span class="item-nombre" th:text="${item.nom_menu}">Producto</span>
+                                    </div>
+                                    <span class="item-precio" th:text="'$' + ${#numbers.formatDecimal(item.subtotal_detalle_pedi_menu, 0, 'POINT', 0, 'COMMA')}">$0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="resumen-subtotales">
+                            <div class="subtotal-item">
+                                <span>Subtotal</span>
+                                <span id="subtotalPedido" th:text="'$' + ${#numbers.formatDecimal(totalCarrito, 0, 'POINT', 0, 'COMMA')}">$0</span>
+                            </div>
+                            <div class="subtotal-item">
+                                <span>Domicilio</span>
+                                <span id="costoDomicilio">$5,000</span>
+                            </div>
+                        </div>
+
+                        <div class="resumen-total">
+                            <span>Total a Pagar</span>
+                            <span class="total-precio" id="totalFinal" th:text="'$' + ${#numbers.formatDecimal(totalFinal, 0, 'POINT', 0, 'COMMA')}">$0</span>
+                        </div>
+
+                        <div class="resumen-info">
+                            <div class="info-item">
+                                <i class='bx bx-time-five'></i>
+                                <div class="info-texto">
+                                    <strong>Tiempo de entrega</strong>
+                                    <span>45-60 minutos</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class='bx bx-lock-alt'></i>
+                                <div class="info-texto">
+                                    <strong>Pago seguro</strong>
+                                    <span>Datos protegidos</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ SCRIPT CON DATOS DE THYMELEAF -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        // Pasar datos del servidor a JavaScript
+        window.datosServidor = {
+            idPedido: /*[[${idPedido}]]*/ 0,
+            totalCarrito: /*[[${totalCarrito}]]*/ 0,
+            costoDomicilio: /*[[${costoDomicilio}]]*/ 0,
+            totalFinal: /*[[${totalFinal}]]*/ 0
+        };
+
+        console.log('📊 Datos del servidor cargados:', window.datosServidor);
+        /*]]>*/
+    </script>
+
+    <!-- JavaScript principal -->
+    <script th:src="@{/js/pago-factura-backend.js}"></script>
+</body>
+
+</html>

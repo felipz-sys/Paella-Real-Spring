@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Cliente</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}" class="active"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/logout}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+
+        <!-- ==========================================================
+            📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Administrador</p>
+                <p class="cargo-usuario">Admin</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/admin/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario - Registro Cliente
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1>Registrar Cliente</h1>
+            </div>
+
+            <div class="formulario">
+                <form id="form-crear-cliente" th:action="@{/admin/personas/cliente/guardar}" method="POST" class="form">
+
+                    <!-- Información personal -->
+                    <div class="grupo-campos">
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombres</span>
+                                <i class='bx bx-user'></i>
+                                <input type="text" name="nom_clien" 
+                                       placeholder="Ingrese los nombres" 
+                                       required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       title="Solo letras y espacios">
+                            </label>
+                            <label>
+                                <span class="label-texto">Apellidos</span>
+                                <i class='bx bx-id-card'></i>
+                                <input type="text" name="apellido_clien" 
+                                       placeholder="Ingrese los apellidos" 
+                                       required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       title="Solo letras y espacios">
+                            </label>
+                        </div>
+
+                        <label>
+                            <span class="label-texto">Fecha de Nacimiento</span>
+                                <i class='bx bxs-calendar'></i>
+                                <input type="date" id="fecha-nacimiento"
+                                name="fecha_naci_cliente"
+                                th:attr="max=${fechaMaxima}" 
+                                required title="Debe ser mayor de 18 años">
+                            </label>
+                    </div>
+
+                    
+
+                    <!-- Información de contacto -->
+                    <div class="grupo-campos">
+                        <label>
+                            <span class="label-texto">Número de Teléfono</span>
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" name="tel_cliente" 
+                                   placeholder="Ingrese número de teléfono" 
+                                   required pattern="3[0-9]{9}" 
+                                   title="Ingrese un número celular válido (10 dígitos)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Correo Electrónico</span>
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" name="correo_clien" 
+                                   placeholder="ejemplo@correo.com" 
+                                   pattern="[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
+                                   required title="Ingrese un correo válido (ej: nombre@ejemplo.com)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Dirección Completa</span>
+                            <i class='bx bx-map'></i>
+                            <input type="text" name="direc_clien" 
+                                   placeholder="Ingrese la dirección completa" 
+                                   required maxlength="50" 
+                                   title="Máximo 50 caracteres">
+                        </label>
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="grupo-campos">
+                        <label class="campo-completo">
+                            <span class="label-texto">Estado del Cliente</span>
+                            <i class='bx bxs-message-rounded-detail'></i>
+                            <select name="estado_clien" required>
+                                <option value="">Seleccione un estado</option>
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- ===============================
+                        📁 Botones
+                    =================================-->
+                    <div class="separador-botones">
+                        <div class="button">
+                            <button type="submit">
+                                <i class='bx bx-plus'></i>
+                                Agregar Cliente
+                            </button>
+                            <button type="button" th:onclick="'location.href=\'' + @{/admin/personas/tabla-cliente} + '\''">
+                                <i class='bx bx-search'></i> Ver Clientes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Conexión js -->
+    <script th:src="@{/js/validacion_cliente.js}"></script>
+    <!-- SweetAlert2: mostrar mensaje de éxito/error y redirigir a la tabla -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <div th:if="${mensaje}" id="flash-mensaje" th:text="${mensaje}" style="display:none"></div>
+    <div th:if="${error}" id="flash-error" th:text="${error}" style="display:none"></div>
+
+    <script th:inline="javascript">
+        /* Mostrar SweetAlert si hay mensaje de flash */
+        (function(){
+            var flashEl = document.getElementById('flash-mensaje');
+            var errorEl = document.getElementById('flash-error');
+            if(flashEl){
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Registro exitoso',
+                    text: flashEl.innerText,
+                    confirmButtonText: 'Aceptar'
+                }).then(function(){
+                    window.location.href = /*[[@{/admin/personas/tabla-cliente}]]*/ '/admin/personas/tabla-cliente';
+                });
+            } else if(errorEl){
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorEl.innerText,
+                    confirmButtonText: 'Aceptar'
+                });
+            }
+        })();
+    </script>
+    <script th:inline="javascript">
+        // Interceptar envío del formulario de creación de cliente y mostrar confirmación
+        const formCrearCliente = document.getElementById('form-crear-cliente');
+        if (formCrearCliente) {
+            formCrearCliente.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Validación básica
+                const nombre = document.querySelector('input[name="nom_clien"]').value;
+                const apellido = document.querySelector('input[name="apellido_clien"]').value;
+                const correo = document.querySelector('input[name="correo_clien"]').value;
+
+                if (!nombre || !apellido || !correo) {
+                    Swal.fire({
+                        title: "Campos incompletos",
+                        text: "Por favor completa todos los campos requeridos",
+                        icon: "warning",
+                        confirmButtonText: "OK"
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    title: '¿Confirmar registro?',
+                    text: "¿Estás seguro de registrar este cliente?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, registrar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: 'Registrado',
+                            text: 'El cliente ha sido registrado correctamente',
+                            icon: 'success',
+                            timer: 1200,
+                            showConfirmButton: false
+                        }).then(() => {
+                            formCrearCliente.submit();
+                        });
+                    }
+                });
+            });
+        }
+    </script>
+    <script th:src="@{/js/validacion_cliente.js}"></script>
+</body>
+
+</html>

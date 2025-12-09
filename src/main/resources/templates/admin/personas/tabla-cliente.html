@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Clientes</title>
+    <link rel="stylesheet" th:href="@{/css/pedido-tabla.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}" class="active"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/logout}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Cartas - Registro Clientes
+        ========================================================== -->
+        <div class="contenido-principal">
+            <div class="seccion-superior">
+                <div class="encabezado">
+                    <h1>Gestión Clientes</h1>
+                </div>
+
+                <!-- Mensaje de éxito -->
+                <div th:if="${mensaje}" class="alert alert-success">
+                    <i class='bx bx-check-circle'></i>
+                    <span th:text="${mensaje}"></span>
+                </div>
+
+                <!-- Barra de búsqueda y filtros -->
+                <div class="barra-busqueda">
+                    <div class="busqueda-container">
+                        <input type="text" id="buscar-cliente" placeholder="Buscar por nombre, correo o teléfono...">
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <div class="filtros-rapidos">
+                        <button class="btn-filtro active">
+                            <i class='bx bx-list-ul'></i> Todos
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-check-circle'></i> Activos
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-x-circle'></i> Inactivos
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cards-container">
+                    <!-- Mensaje si no hay clientes -->
+                    <div th:if="${clientes == null or clientes.isEmpty()}" class="no-data-message">
+                        <i class='bx bx-user-x'></i>
+                        <p>No hay clientes registrados</p>
+                        <a th:href="@{/admin/usuarios/cliente/nuevo}" class="btn-agregar">
+                            <i class='bx bx-plus'></i> Registrar Primer Cliente
+                        </a>
+                    </div>
+
+                    <!-- Iteración de clientes -->
+                        <div th:each="cliente : ${clientes}" class="card">
+                            <div class="card-header">
+                                <h3 th:text="${cliente.nombre + ' ' + cliente.apellido}">Juan Pérez García</h3>
+                                <span class="card-id" th:text="'ID: ' + ${cliente.id}">ID: 001</span>
+                            </div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <div class="info-item">
+                                    <div class="info-icon telefono"><i class='bx bx-phone'></i></div>
+                                    <div class="info-content">
+                                        <div class="info-label">Teléfono</div>
+                                            <div class="info-value" th:text="${cliente.telefono}">3001234567</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon correo"><i class='bx bx-envelope'></i></div>
+                                    <div class="info-content">
+                                        <div class="info-label">Correo</div>
+                                        <div class="info-value" th:text="${cliente.correo}">juan.perez@email.com</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon direccion"><i class='bx bx-map'></i></div>
+                                    <div class="info-content">
+                                        <div class="info-label">Dirección</div>
+                                        <div class="info-value" th:text="${cliente.direccion}">Calle 123 #45-67, Bogotá</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon estado"><i class='bx bx-user-check'></i></div>
+                                    <div class="info-content">
+                                        <div class="info-label">Estado</div>
+                                        <div class="info-value">
+                                            <span th:class="${cliente.estado == 'Activo' ? 'estado-badge estado-activo' : 'estado-badge estado-inactivo'}" th:text="${cliente.estado}">
+                                                Activo
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                            <!-- Botón de editar reducido: botón local sin navegación para evitar 404 -->
+                            <div class="acciones">
+                                <a th:href="@{/admin/clientes/editar/{id}(id=${cliente.id})}" class="editar btn-small" style="padding:10px 18px; font-size:14px; border-radius:6px; text-decoration:none; display:inline-block;">
+                                    <i class='bx bx-edit'></i> Editar
+                                </a>
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===============================
+                📌 Script - Búsqueda y Filtros (clientes)
+            =================================-->
+            <script>
+                // Obtener elementos del DOM
+                const inputBusquedaCliente = document.getElementById('buscar-cliente');
+                const botonesEstadoCliente = document.querySelectorAll('.btn-filtro');
+                const tarjetasCliente = document.querySelectorAll('.card');
+
+                let estadoFiltroCliente = 'todos'; // Estado actual del filtro
+
+                function aplicarFiltrosClientes() {
+                    let totalVisible = 0;
+
+                    tarjetasCliente.forEach(tarjeta => {
+                        const nombre = tarjeta.querySelector('h3').textContent.toLowerCase();
+                        const correo = tarjeta.querySelector('.info-item .info-content .info-value').textContent.toLowerCase();
+                        const telefono = tarjeta.querySelector('.info-item .info-content .info-value').textContent.toLowerCase();
+                        const estado = tarjeta.querySelector('.estado-badge').textContent.toLowerCase().trim();
+
+                        const textoBusqueda = inputBusquedaCliente.value.toLowerCase();
+
+                        const coincideBusqueda = nombre.includes(textoBusqueda) || correo.includes(textoBusqueda) || telefono.includes(textoBusqueda);
+
+                        let coincideEstado = false;
+                        if (estadoFiltroCliente === 'todos') {
+                            coincideEstado = true;
+                        } else if (estadoFiltroCliente === 'activos') {
+                            coincideEstado = estado === 'activo';
+                        } else if (estadoFiltroCliente === 'inactivos') {
+                            coincideEstado = estado === 'inactivo';
+                        }
+
+                        if (coincideBusqueda && coincideEstado) {
+                            tarjeta.style.display = 'block';
+                            totalVisible++;
+                        } else {
+                            tarjeta.style.display = 'none';
+                        }
+                    });
+
+                    const contenedor = document.querySelector('.cards-container');
+                    let mensajeVacio = contenedor.querySelector('.no-data-message');
+
+                    if (totalVisible === 0 && !mensajeVacio) {
+                        const noData = document.createElement('div');
+                        noData.className = 'no-data-message';
+                        noData.innerHTML = `
+                            <i class='bx bx-user-x'></i>
+                            <p>No hay clientes que coincidan con tu búsqueda</p>
+                        `;
+                        contenedor.appendChild(noData);
+                    } else if (totalVisible > 0 && mensajeVacio) {
+                        mensajeVacio.remove();
+                    }
+                }
+
+                if (inputBusquedaCliente) inputBusquedaCliente.addEventListener('input', aplicarFiltrosClientes);
+
+                botonesEstadoCliente.forEach((boton, index) => {
+                    boton.addEventListener('click', function() {
+                        botonesEstadoCliente.forEach(btn => btn.classList.remove('active'));
+                        this.classList.add('active');
+
+                        if (index === 0) estadoFiltroCliente = 'todos';
+                        else if (index === 1) estadoFiltroCliente = 'activos';
+                        else if (index === 2) estadoFiltroCliente = 'inactivos';
+
+                        aplicarFiltrosClientes();
+                    });
+                });
+            </script>
+
+        </body>
+
+        </html>
+</html>

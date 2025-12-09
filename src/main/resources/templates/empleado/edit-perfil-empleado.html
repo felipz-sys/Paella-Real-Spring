@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/edit-perfil.css}" />
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Editar Perfil - Empleado</title>
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/empleado/dashboard}" class="active"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/empleado/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/empleado/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/empleado/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/empleado/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/empleado/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+         📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/empleado.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Tommy</p>
+                <p class="cargo-usuario">Empleado</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/empleado/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario Editar
+    ========================================================== -->
+    <main class="contenido-general">
+        <header class="encabezado">
+            <div class="titulo-seccion">
+                <h1>Editar Perfil</h1>
+                <p class="subtitulo">Actualiza tu información personal</p>
+            </div>
+            <div class="acciones-header">
+                <button class="btn-accion-header" th:onclick="'location.href=\'' + @{/empleado/dashboard} + '\''">
+                    <i class='bx bx-arrow-back'></i>
+                    Volver al Dashboard
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenedor del Perfil -->
+        <div class="perfil-container">
+            <!-- Alerta de éxito -->
+            <div th:if="${mensaje}" class="alert alert-success">
+                <i class='bx bx-check-circle'></i>
+                <span th:text="${mensaje}"></span>
+            </div>
+
+            <!-- Alerta Informativa -->
+            <div class="alert alert-info">
+                <i class='bx bx-info-circle'></i>
+                <span>Asegúrate de guardar los cambios antes de salir de esta página.</span>
+            </div>
+
+            <!-- Tarjeta de Perfil -->
+            <div class="perfil-card">
+                <!-- Header del Perfil - Foto -->
+                <div class="perfil-header">
+                    <div class="perfil-avatar-section">
+                        <img th:src="@{/img/empleado.jpg}" alt="Avatar" class="perfil-avatar" id="avatarPreview">
+                        <label for="avatarInput" class="avatar-upload-overlay">
+                            <i class='bx bx-camera'></i>
+                        </label>
+                        <input type="file" id="avatarInput" class="avatar-upload-input" accept="image/*">
+                    </div>
+                    <h2 class="perfil-nombre-actual" th:text="${empleado != null ? empleado.nom_empleado + ' ' + empleado.apellido_empleado : 'Empleado'}">
+                        Tommy
+                    </h2>
+                    <p class="perfil-rol-actual">Empleado del Sistema</p>
+                </div>
+
+                <!-- ===============================
+                    📁 Formulario
+                =================================-->
+                <div class="perfil-body">
+                    <form id="perfilForm" th:action="@{/empleado/perfil/actualizar}" method="POST">
+                        <!-- Sección: Información Personal -->
+                        <div class="form-section">
+                            <h3 class="section-title">
+                                <i class='bx bx-user'></i> Información Personal
+                            </h3>
+                            <div class="form-grid">
+                                <!-- Nombre -->
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class='bx bx-user'></i>
+                                        Nombre
+                                    </label>
+                                    <input type="text" class="form-input" name="nom_empleado" id="nom_empleado" th:value="${empleado != null ? empleado.nom_empleado : ''}" maxlength="25" placeholder="Ingrese su nombre" required>
+                                </div>
+
+                                <!-- Apellido -->
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class='bx bx-user'></i>
+                                        Apellido
+                                    </label>
+                                    <input type="text" class="form-input" name="apellido_empleado" id="apellido_empleado" th:value="${empleado != null ? empleado.apellido_empleado : ''}" maxlength="30" placeholder="Ingrese su apellido" required>
+                                </div>
+
+                                <!-- Fecha de Nacimiento -->
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class='bx bx-calendar'></i>
+                                        Fecha de Nacimiento
+                                    </label>
+                                    <input type="date" class="form-input" name="fecha_naci_empleado" id="fecha_naci_empleado" th:value="${empleado != null ? empleado.fecha_naci_empleado : ''}" required>
+                                </div>
+
+                                <!-- Teléfono -->
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class='bx bx-phone'></i>
+                                        Teléfono
+                                    </label>
+                                    <input type="tel" class="form-input" name="tel_empleado" id="tel_empleado" th:value="${empleado != null ? empleado.tel_empleado : ''}" maxlength="10" placeholder="3001234567" pattern="[3][0-9]{9}" required>
+                                    <small class="form-help">Formato: 10 dígitos comenzando con 3</small>
+                                </div>
+
+                                <!-- Dirección -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">
+                                        <i class='bx bx-map'></i>
+                                        Dirección
+                                    </label>
+                                    <input type="text" class="form-input" name="direc_empleado" id="direc_empleado" th:value="${empleado != null ? empleado.direc_empleado : ''}" maxlength="50" placeholder="Ingrese su dirección completa" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campo oculto para el ID -->
+                        <input type="hidden" name="id" id="id" th:value="${empleado != null ? empleado.id : ''}">
+
+                        <!-- Botones de Acción -->
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" th:onclick="'if(confirm(\'¿Está seguro de cancelar? Los cambios no guardados se perderán.\')) location.href=\'' + @{/empleado/dashboard} + '\''">
+                                <i class='bx bx-x'></i>
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class='bx bx-save'></i>
+                                Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

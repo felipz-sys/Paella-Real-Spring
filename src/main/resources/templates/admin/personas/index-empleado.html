@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Empleado</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <!-- ==========================================================
+        🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}" class="active"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/logout}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Administrador</p>
+                <p class="cargo-usuario">Admin</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/admin/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario - Registro Empleado
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1>Registrar Empleado</h1>
+            </div>
+
+            <div class="formulario">
+                <form id="form-crear-empleado" th:action="@{/admin/empleados/guardar}" method="POST" class="form">
+
+                    <!-- Información personal -->
+                    <div class="grupo-campos">
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombres</span>
+                                <i class='bx bx-user'></i>
+                                <input type="text" name="nom_empleado" 
+                                       placeholder="Ingrese los nombres" 
+                                       required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       title="Solo letras y espacios">
+                            </label>
+                            <label>
+                                <span class="label-texto">Apellidos</span>
+                                <i class='bx bx-id-card'></i>
+                                <input type="text" name="apellido_empleado" 
+                                       placeholder="Ingrese los apellidos" 
+                                       required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       title="Solo letras y espacios">
+                            </label>
+                        </div>
+
+                        <label>
+                        <span class="label-texto">Fecha de Nacimiento</span>
+                        <i class='bx bxs-calendar'></i>
+                        <input type="date" id="fecha-nacimiento"
+                            name="fecha_naci_empleado"
+                            th:attr="max=${fechaMaxima}" 
+                            required title="Debe ser mayor de 18 años">
+                    </label>
+                    </div>
+
+                    <!-- Información de contacto -->
+                    <div class="grupo-campos">
+                        <label>
+                            <span class="label-texto">Número de Teléfono</span>
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" name="tel_empleado" 
+                                   placeholder="Ingrese número de teléfono" 
+                                   required pattern="3[0-9]{9}" 
+                                   title="Ingrese un número celular válido (10 dígitos)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Correo Electrónico</span>
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" name="correo_empleado" 
+                                   placeholder="ejemplo@correo.com" 
+                                   pattern="[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
+                                   required title="Ingrese un correo válido (ej: nombre@ejemplo.com)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Dirección Completa</span>
+                            <i class='bx bx-map'></i>
+                            <input type="text" name="direc_empleado" 
+                                   placeholder="Ingrese la dirección completa" 
+                                   required maxlength="50" 
+                                   title="Máximo 50 caracteres">
+                        </label>
+                    </div>
+
+                    <!-- Contraseña creada por admin -->
+                    <div class="grupo-campos">
+                        <label>
+                            <span class="label-texto">Contraseña</span>
+                            <div style="display:flex; gap:8px; align-items:center; width:100%;">
+                                <i class='bx bx-lock-alt icon-external'></i>
+                                <div class="password-field" style="position:relative; display:flex; align-items:center; flex:1;">
+                                    <input id="empleado-password" type="password" name="password" 
+                                           placeholder="Cree una contraseña segura" 
+                                           required minlength="8" 
+                                           title="Mínimo 8 caracteres, incluyendo letras y números"
+                                           style="flex:1; padding-right:40px; width:100%;">
+                                    <i id="toggle-password-empleado" class='bx bx-hide' title="Mostrar contraseña" style="cursor:pointer; position:absolute; right:10px; top:50%; transform:translateY(-50%);"></i>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label>
+                            <span class="label-texto">Confirmar Contraseña</span>
+                            <div style="display:flex; gap:8px; align-items:center; width:100%;">
+                                <i class='bx bx-lock-alt icon-external'></i>
+                                <div class="password-field" style="position:relative; display:flex; align-items:center; flex:1;">
+                                    <input id="confirmar-password" type="password" 
+                                           placeholder="Confirme la contraseña" 
+                                           required
+                                           style="flex:1; padding-right:40px; width:100%;">
+                                    <i id="toggle-password-empleado-confirm" class='bx bx-hide' title="Mostrar contraseña" style="cursor:pointer; position:absolute; right:10px; top:50%; transform:translateY(-50%);"></i>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="grupo-campos">
+                        <label class="campo-completo">
+                            <span class="label-texto">Estado del Empleado</span>
+                            <i class='bx bxs-message-rounded-detail'></i>
+                            <select name="estado_empleado" required>
+                                <option value="">Seleccione un estado</option>
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- ===============================
+                        📁 Botones
+                    =================================-->
+                    <div class="separador-botones">
+                        <div class="button">
+                            <button type="submit" id="btn-submit">
+                                <i class='bx bx-plus'></i>
+                                Agregar Empleado
+                            </button>
+                            <a th:href="@{/admin/personas/tabla-empleado}" class="btn-ver-empleados">
+                                <i class='bx bx-search'></i> Ver Empleados
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Conexión js -->
+    <script th:src="@{/js/validacion_empleado.js}"></script>
+    <script th:inline="javascript">
+        // Verificar si hay un mensaje flash de éxito
+        const mensaje = /*[[${mensaje}]]*/ null;
+        const error = /*[[${error}]]*/ null;
+
+        if (mensaje) {
+            Swal.fire({
+                title: "¡Éxito!",
+                text: mensaje,
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "/admin/personas/tabla-empleado";
+                }
+            });
+        }
+
+        if (error) {
+            Swal.fire({
+                title: "Error",
+                text: error,
+                icon: "error",
+                confirmButtonText: "OK"
+            });
+        }
+
+        // Interceptar envío del formulario de creación y mostrar confirmación
+        const formCrear = document.getElementById('form-crear-empleado');
+        if (formCrear) {
+            formCrear.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Validación básica de campos requeridos
+                const nombre = document.querySelector('input[name="nom_empleado"]').value;
+                const apellido = document.querySelector('input[name="apellido_empleado"]').value;
+                const correo = document.querySelector('input[name="correo_empleado"]').value;
+                    const passwordInput = document.querySelector('input[name="password"]');
+                        const password = passwordInput ? passwordInput.value : null;
+                        const confirmar = document.getElementById('confirmar-password') ? document.getElementById('confirmar-password').value : null;
+
+                if (!nombre || !apellido || !correo) {
+                    Swal.fire({
+                        title: "Campos incompletos",
+                        text: "Por favor completa todos los campos requeridos",
+                        icon: "warning",
+                        confirmButtonText: "OK"
+                    });
+                    return;
+                }
+
+                        // Si existen campos de contraseña validar coincidencia y longitud
+                        if (passwordInput) {
+                            if (!password || !confirmar) {
+                                Swal.fire({
+                                    title: "Contraseña inválida",
+                                    text: "Por favor ingrese y confirme la contraseña",
+                                    icon: "warning",
+                                    confirmButtonText: "OK"
+                                });
+                                return;
+                            }
+                            // Validación de seguridad: al menos 8 caracteres, una letra y un número
+                            const regexSeguridad = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+                            if (!regexSeguridad.test(password)) {
+                                Swal.fire({
+                                    title: "Contraseña insegura",
+                                    text: "La contraseña debe tener al menos 8 caracteres, incluir letras y números.",
+                                    icon: "warning",
+                                    confirmButtonText: "OK"
+                                });
+                                return;
+                            }
+                            if (password !== confirmar) {
+                                Swal.fire({
+                                    title: "Contraseñas no coinciden",
+                                    text: "Las contraseñas no coinciden. Por favor verifícalas.",
+                                    icon: "warning",
+                                    confirmButtonText: "OK"
+                                });
+                                return;
+                            }
+                        }
+
+                Swal.fire({
+                    title: '¿Confirmar registro?',
+                    text: "¿Estás seguro de registrar este empleado?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, registrar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: 'Registrado',
+                            text: 'El empleado ha sido registrado correctamente',
+                            icon: 'success',
+                            timer: 1200,
+                            showConfirmButton: false
+                        }).then(() => {
+                            formCrear.submit();
+                        });
+                    }
+                });
+            });
+        }
+    </script>
+    <script th:src="@{/js/validacion_empleado.js}"></script>
+
+    <script>
+        // Toggle password visibility (empleado form)
+        (function(){
+            const toggleEmp = document.getElementById('toggle-password-empleado');
+            const empPass = document.getElementById('empleado-password');
+            if (toggleEmp && empPass) {
+                toggleEmp.addEventListener('click', () => {
+                    if (empPass.type === 'password') { empPass.type = 'text'; toggleEmp.classList.replace('bx-hide','bx-show'); toggleEmp.title='Ocultar contraseña'; }
+                    else { empPass.type = 'password'; toggleEmp.classList.replace('bx-show','bx-hide'); toggleEmp.title='Mostrar contraseña'; }
+                });
+            }
+            const toggleEmpConf = document.getElementById('toggle-password-empleado-confirm');
+            const empPassConf = document.getElementById('confirmar-password');
+            if (toggleEmpConf && empPassConf) {
+                toggleEmpConf.addEventListener('click', () => {
+                    if (empPassConf.type === 'password') { empPassConf.type = 'text'; toggleEmpConf.classList.replace('bx-hide','bx-show'); toggleEmpConf.title='Ocultar contraseña'; }
+                    else { empPassConf.type = 'password'; toggleEmpConf.classList.replace('bx-show','bx-hide'); toggleEmpConf.title='Mostrar contraseña'; }
+                });
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Movimiento - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <!-- ==========================================================
+         🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}" class="active"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+             📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Administrador</p>
+                <p class="cargo-usuario">Admin</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/admin/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario - Editar Producto
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1>Editar Producto</h1>
+            </div>
+
+            <div class="formulario">
+                <form id="form-editar-movimiento" th:action="@{/admin/inventario/movimiento/actualizar}" method="POST" class="form">
+
+                    <input type="hidden" name="id_movimiento" th:value="${movimiento.id}" />
+
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-info-circle"></i> Información del Movimiento</h3>
+
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Tipo de Movimiento</span>
+                                <i class='bx bx-transfer-alt'></i>
+                                <select name="tipo_movi_produ" id="tipo-movimiento" required>
+                                    <option value="entrada" th:selected="${movimiento.tipoMovimiento == 'ENTRADA'}">+ Entrada</option>
+                                    <option value="salida" th:selected="${movimiento.tipoMovimiento == 'SALIDA'}">- Salida</option>
+                                </select>
+                            </label>
+
+                            <label>
+                                <span class="label-texto">Motivo del Movimiento</span>
+                                <i class='bx bx-comment-detail'></i>
+                                <input type="text" name="motivo_movi_produ" th:value="${movimiento.observacion}"
+                                        placeholder="Compra, venta, devolución, merma..."
+                                        maxlength="20"
+                                        required>
+                            </label>
+                        </div>
+
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Fecha del Movimiento</span>
+                                <i class='bx bx-calendar'></i>
+                                <input type="date" name="fecha_movi_produ" th:value="${#temporals.format(movimiento.fechaMovimiento, 'yyyy-MM-dd')}" required>
+                            </label>
+
+                            <label>
+                                <span class="label-texto">Cantidad</span>
+                                <i class='bx bx-hash'></i>
+                                <input type="number" name="cant_movi_produ" th:value="${movimiento.cantidad}"
+                                        placeholder="Ingrese la cantidad"
+                                        required min="1" step="1">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-user-check"></i> Responsable y Producto</h3>
+
+                        <label>
+                            <span class="label-texto">Empleado Responsable</span>
+                            <i class='bx bx-user'></i>
+                            <select name="id_emple_movi_produ_fk" required>
+                                <option value="">Seleccione empleado responsable</option>
+                                <option th:each="empleado : ${empleados}"
+                                        th:value="${empleado.id}"
+                                        th:text="${empleado.nombre + ' ' + empleado.apellido}"
+                                        th:selected="${empleado.id == movimiento.empleado.id}">
+                                    Juan Pérez García
+                                </option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Producto</span>
+                            <i class='bx bx-cube'></i>
+                            <select name="id_produ_movi_produ_fk" required>
+                                <option value="">Seleccione el producto</option>
+                                <option th:each="producto : ${productos}"
+                                        th:value="${producto.id}"
+                                        th:text="${producto.nom_produ}"
+                                        th:selected="${producto.id == movimiento.producto.id}">
+                                    Arroz Premium
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="separador-botones">
+                        <div class="button">
+                            <button type="submit" id="btn-guardar-movimiento">
+                                <i class='bx bx-save'></i>
+                                Guardar Cambios
+                            </button>
+                            <button type="button" th:onclick="'location.href=\'' + @{/admin/inventario/movimiento/lista} + '\''">
+                                <i class='bx bx-arrow-back'></i> Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        const formEditar = document.getElementById('form-editar-movimiento');
+        if (formEditar) {
+            formEditar.addEventListener('submit', function (e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: '¿Confirma los cambios? ',
+                    text: 'Se actualizará este movimiento y se ajustarán los stocks.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, actualizar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        formEditar.submit();
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

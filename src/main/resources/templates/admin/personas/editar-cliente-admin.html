@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Cliente</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+        🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}" class="active"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/logout}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+
+        <!-- ==========================================================
+            📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Administrador</p>
+                <p class="cargo-usuario">Admin</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/admin/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario - Editar Cliente
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1>Editar Cliente</h1>
+            </div>
+
+            <div class="formulario">
+                <form id="form-editar-cliente" th:action="@{/admin/clientes/actualizar}" method="POST" class="form">
+
+                    <!-- Campo oculto para el ID del cliente -->
+                    <input type="hidden" name="id" th:value="${cliente.id}">
+
+                    <!-- Información personal -->
+                    <div class="grupo-campos">
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombres</span>
+                                <i class='bx bx-user'></i>
+                                <input type="text" name="nombre" 
+                                       th:value="${cliente.nombre}"
+                                       placeholder="Ingrese los nombres" 
+                                       required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       title="Solo letras y espacios">
+                            </label>
+                            <label>
+                                <span class="label-texto">Apellidos</span>
+                                <i class='bx bx-id-card'></i>
+                                <input type="text" name="apellido" 
+                                       th:value="${cliente.apellido}"
+                                       placeholder="Ingrese los apellidos" 
+                                       required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       title="Solo letras y espacios">
+                            </label>
+                        </div>
+
+                        <label>
+                            <span class="label-texto">Fecha de Nacimiento</span>
+                            <i class='bx bxs-calendar'></i>
+                            <input type="date" id="fecha-nacimiento"
+                                name="fechaNacimiento"
+                                th:value="${cliente.fechaNacimiento}"
+                                th:attr="max=${fechaMaxima}"
+                                required title="Debe ser mayor de 18 años">
+                        </label>
+                        <p id="mensaje"></p>
+                    </div>
+
+                    <!-- Información de contacto -->
+                    <div class="grupo-campos">
+                        <label>
+                            <span class="label-texto">Número de Teléfono</span>
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" name="telefono" 
+                                   th:value="${cliente.telefono}"
+                                   placeholder="Ingrese número de teléfono" 
+                                   required pattern="3[0-9]{9}" 
+                                   title="Ingrese un número celular válido (10 dígitos)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Correo Electrónico</span>
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" name="correo" 
+                                   th:value="${cliente.correo}"
+                                   placeholder="ejemplo@correo.com" 
+                                   pattern="[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
+                                   required title="Ingrese un correo válido (ej: nombre@ejemplo.com)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Dirección Completa</span>
+                            <i class='bx bx-map'></i>
+                            <input type="text" name="direccion" 
+                                   th:value="${cliente.direccion}"
+                                   placeholder="Ingrese la dirección completa" 
+                                   required maxlength="50" 
+                                   title="Máximo 50 caracteres">
+                        </label>
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="grupo-campos">
+                        <label class="campo-completo">
+                            <span class="label-texto">Estado del Cliente</span>
+                            <i class='bx bxs-message-rounded-detail'></i>
+                            <select name="estado" required>
+                                <option value="">Seleccione un estado</option>
+                                <option value="activo" th:selected="${cliente.estado == 'activo'}">Activo</option>
+                                <option value="inactivo" th:selected="${cliente.estado == 'inactivo'}">Inactivo</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- ===============================
+                        📁 Botones
+                    =================================-->
+                    <div class="separador-botones">
+                        <div class="button">
+                            <button type="submit">
+                                <i class='bx bx-save'></i>
+                                Guardar Cambios
+                            </button>
+                            <button type="button" th:onclick="'location.href=\'' + @{/admin/personas/tabla-cliente} + '\''">
+                                <i class='bx bx-arrow-back'></i> Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Conexión js -->
+    <script th:src="@{/js/validacion_cliente.js}"></script>
+
+    <div th:if="${mensaje}" id="flash-mensaje" th:text="${mensaje}" style="display:none"></div>
+    <div th:if="${error}" id="flash-error" th:text="${error}" style="display:none"></div>
+
+    <script th:inline="javascript">
+        (function() {
+            // Manejo de flash messages (si el controlador redirige con mensaje)
+            var flashEl = document.getElementById('flash-mensaje');
+            var errorEl = document.getElementById('flash-error');
+            if (flashEl) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Actualizado!',
+                    text: flashEl.innerText,
+                    timer: 1200,
+                    showConfirmButton: false
+                }).then(function() {
+                    window.location.href = '/admin/personas/tabla-cliente';
+                });
+            } else if (errorEl) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorEl.innerText,
+                    confirmButtonText: 'Aceptar'
+                });
+            }
+
+            // Confirmación estandarizada antes de enviar el formulario de edición
+            const formEditar = document.getElementById('form-editar-cliente');
+            if (formEditar) {
+                formEditar.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '¿Confirmar actualización?',
+                        text: '¿Deseas actualizar los datos de este cliente?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Sí, actualizar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            Swal.fire({
+                                title: '¡Actualizado!',
+                                text: 'Cliente actualizado correctamente',
+                                icon: 'success',
+                                timer: 1200,
+                                showConfirmButton: false,
+                                allowOutsideClick: false
+                            }).then(function() {
+                                formEditar.submit();
+                            });
+                        }
+                    });
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

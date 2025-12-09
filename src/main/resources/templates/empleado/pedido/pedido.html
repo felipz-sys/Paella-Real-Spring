@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/seccion.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+        🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/empleado/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/empleado/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/empleado/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/empleado/pedido}" class="active"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/empleado/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/empleado/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/empleado.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario" th:text="${currentUserFullName != null ? currentUserFullName.split(' ')[0] : 'Empleado'}">Tommy</p>
+                <p class="cargo-usuario">Empleado</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/empleado/perfil} + '\''">
+                <i class='bx bx-edit-alt'></i>
+                <span>Editar perfil</span>
+            </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Pedido entregado</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Pedido cancelado</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        🎉 Bienvenida
+    ========================================================== -->
+    <main class="contenido-general">
+        <header class="encabezado">
+            <div class="titulo-seccion">
+                <h1>Gestión de Pedidos</h1>
+                <p class="subtitulo">Administra pedidos, carta menú y reservas del restaurante</p>
+            </div>
+            <div class="acciones-header">
+                <button class="btn-accion-header">
+                <i class='bx bx-refresh'></i>
+                Actualizar
+            </button>
+                <div class="fecha-actual">
+                    <i class='bx bx-time'></i>
+                    <span id="fecha-actual"></span>
+                </div>
+            </div>
+        </header>
+
+        <section class="bienvenida">
+            <img th:src="@{/img/chef-bienvenida.png}" alt="Chef">
+            <div class="bienvenida-texto">
+                <h2>¡Hola, Empleado!</h2>
+                <p>Bienvenido/a al sistema de La Paella Real 🍤</p>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+            📌 Secciones - Cartas
+        ========================================================== -->
+        <section class="seccion-usuarios">
+            <div class="usuarios-grid">
+
+                <!-- ===============================
+                    📁 Domicilio
+                =================================-->
+                <article class="usuario-card empleado-card">
+                    <div class="card-header">
+                        <div class="card-icon-wrapper">
+                            <div class="card-icon">
+                                <img th:src="@{/img/iconos/domicilio.png}" alt="Reservas">
+                            </div>
+                            <div class="card-badge">
+                                <i class='bx bx-calendar-check'></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>Domicilio</h3>
+                        <p>Administra los domicilios <br> del restaurante</p>
+
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">18</span>
+                                <span class="stat-label">Hoy</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">34</span>
+                                <span class="stat-label">Esta semana</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a th:href="@{/empleado/pedido/domicilio/lista}" class="btn-card-action">
+                            <i class='bx bx-list-ul'></i>
+                            <span>Ver Domicilios</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- ===============================
+                    📁 Eventos
+                =================================-->
+                <article class="usuario-card empleado-card">
+                    <div class="card-header">
+                        <div class="card-icon-wrapper">
+                            <div class="card-icon">
+                                <img th:src="@{/img/iconos/reserva.png}" alt="Reservas">
+                            </div>
+                            <div class="card-badge">
+                                <i class='bx bx-calendar-check'></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>Eventos</h3>
+                        <p>Administra los Eventos de mesas del restaurante</p>
+
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">18</span>
+                                <span class="stat-label">Hoy</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">34</span>
+                                <span class="stat-label">Esta semana</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a th:href="@{/empleado/pedido/evento/lista}" class="btn-card-action">
+                            <i class='bx bx-list-ul'></i>
+                            <span>Ver Reservas</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- ===============================
+                    📁 Carta Menú
+                =================================-->
+                <article class="usuario-card empleado-card">
+                    <div class="card-header">
+                        <div class="card-icon-wrapper">
+                            <div class="card-icon">
+                                <img th:src="@{/img/iconos/menu.png}" alt="Carta Menú">
+                            </div>
+                            <div class="card-badge">
+                                <i class='bx bx-food-menu'></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>Carta Menú</h3>
+                        <p>Consulta y administra la carta de platos del restaurante</p>
+
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">45</span>
+                                <span class="stat-label">Platos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">8</span>
+                                <span class="stat-label">Categorías</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a th:href="@{/empleado/pedido/menu/nuevo}" class="btn-card-action">
+                            <i class='bx bx-plus-circle'></i>
+                            <span>Agregar Plato</span>
+                        </a>
+                        <a th:href="@{/empleado/pedido/carta}" class="btn-card-action">
+                            <i class='bx bx-list-ul'></i>
+                            <span>Ver Carta</span>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ===============================
+        📌 Scrip - Mostrar fecha actual
+    =================================-->
+    <script>
+        const fechaActual = document.getElementById('fecha-actual');
+        const opciones = {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        };
+        const fecha = new Date().toLocaleDateString('es-ES', opciones);
+        fechaActual.textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+    </script>
+</body>
+
+</html>

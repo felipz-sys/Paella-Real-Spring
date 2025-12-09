@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,10 +8,51 @@
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/pedido-usuario.css}">
+    <style>
+        .campo-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+        
+        .mensaje-error {
+            display: none;
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            padding-left: 0.5rem;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .mensaje-error.show {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .mensaje-error i {
+            font-size: 1rem;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .campo-valido {
+            border-color: #10b981 !important;
+        }
+    </style>
 </head>
+
 <body>
     <!-- ==========================================================
-     📌 Header - Barra del Usuario
+        📌 Header - Barra del Usuario
     ========================================================== -->
     <header class="header">
         <div class="header-container">
@@ -18,53 +60,57 @@
                 <img th:src="@{/img/logo.png}" alt="La Paella Real">
                 <span>La Paella Real</span>
             </div>
-            
+
             <div class="header-right">
                 <button class="notification-btn">
                     <i class='bx bx-bell'></i>
                     <span class="notification-badge">2</span>
                 </button>
-                
+
                 <div class="user-profile-container">
                     <div class="user-profile" onclick="toggleUserMenu()">
                         <img th:src="@{/img/foto-perfil.jpg}" alt="Usuario">
                         <div class="user-info">
-                            <span class="user-name">Jeremy</span>
+                            <span class="user-name" th:text="${currentUserFullName}">Usuario</span>
                             <span class="user-role">Cliente</span>
                         </div>
                         <i class='bx bx-chevron-down'></i>
                     </div>
-                    
+
                     <div class="user-dropdown" id="userDropdown">
                         <div class="dropdown-header">
-                            <img th:src="@{/img/foto-perfil.jpg}" alt="Jeremy">
+                            <img th:src="@{/img/foto-perfil.jpg}" th:alt="${currentUserFullName}" alt="Usuario">
                             <div class="dropdown-user-info">
-                                <span class="dropdown-name">Jeremy</span>
-                                <span class="dropdown-email">jeremy@email.com</span>
+                                <span class="dropdown-name" th:text="${currentUserFullName}">Usuario</span>
+                                <span class="dropdown-email" th:text="${currentUserEmail}">email@dominio.com</span>
                             </div>
                         </div>
-                        
+
                         <div class="dropdown-divider"></div>
-                        
+
                         <ul class="dropdown-menu">
-                            <li th:onclick="|window.location.href='@{/usuarios/mi-perfil}'|">
+                            <li th:onclick="|window.location.href='@{/usuario/inicio}'|">
+                                <i class='bx bx-home'></i>
+                                <span>Inicio</span>
+                            </li>
+                            <li th:onclick="|window.location.href='@{/usuario/perfil}'|">
                                 <i class='bx bx-user'></i>
                                 <span>Mi Perfil</span>
                             </li>
-                            <li th:onclick="|window.location.href='@{/pedidos}'|">
+                            <li th:onclick="|window.location.href='@{/usuario/mis-pedidos}'|">
                                 <i class='bx bx-receipt'></i>
                                 <span>Mis Pedidos</span>
                             </li>
-                            <li th:onclick="|window.location.href='@{/configuracion}'|">
-                                <i class='bx bx-cog'></i>
-                                <span>Configuración</span>
+                            <li th:onclick="|window.location.href='@{/usuario/carta}'|">
+                                <i class='bx bx-food-menu'></i>
+                                <span>Ver Carta</span>
                             </li>
                         </ul>
-                        
+
                         <div class="dropdown-divider"></div>
-                        
+
                         <ul class="dropdown-menu">
-                            <li class="logout-btn" th:onclick="|window.location.href='@{/inicio}'|">
+                            <li class="logout-btn" th:onclick="|window.location.href='@{/logout}'|">
                                 <i class='bx bx-log-out'></i>
                                 <span>Cerrar Sesión</span>
                             </li>
@@ -75,307 +121,255 @@
         </div>
     </header>
 
-    <!-- ==========================================================
-     📌 Contenido Principal - Formulario Pedido - Usuario
-    ========================================================== -->
+    <!-- Contenido Principal -->
     <div class="main-container">
         <div class="contenido-principal">
             <div class="seccion-superior">
+                <!-- Mensajes de error/éxito -->
+                <div th:if="${error}" class="alert alert-error">
+                    <i class='bx bx-error-circle'></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success">
+                    <i class='bx bx-check-circle'></i>
+                    <span th:text="${success}"></span>
+                </div>
+
                 <div class="encabezado">
                     <h1><i class='bx bx-cart'></i> Registrar Pedido</h1>
                     <p>Completa los datos para realizar tu pedido</p>
                 </div>
 
                 <div class="formulario">
-                    <form class="form" id="formPedido">
-                        <!-- 📝 Información general del Pedido -->
+                    <form class="form" th:action="@{/usuario/pedido/guardar}" method="post" id="formPedido">
+                        <!-- Tipo de Pedido -->
                         <div class="grupo-campos">
-                            <h3 class="titulo-seccion">Información del Pedido</h3>
-                            
-                            <div class="fila-campos">
-                                <label>
-                                    <span class="label-texto">Fecha del Pedido</span>
-                                    <i class='bx bxs-calendar'></i>
-                                    <input type="date" name="fecha_pedido" id="fecha-pedido" required>
-                                </label>
-                                <label>
-                                    <span class="label-texto">Estado</span>
-                                    <i class='bx bx-list-ul'></i>
-                                    <select name="estado_pedido" required>
-                                        <option value="">Seleccione estado</option>
-                                        <option value="Pendiente">Pendiente</option>
-                                        <option value="Preparado">Preparado</option>
-                                        <option value="Listo">Listo</option>
-                                    </select>
-                                </label>
-                            </div>
+                            <h3 class="titulo-seccion">Tipo de Pedido</h3>
 
-                            <div class="fila-campos">
+                            <div class="campo-completo">
                                 <label>
-                                    <span class="label-texto">Tipo de Pedido</span>
+                                    <span class="label-texto">¿Qué tipo de pedido deseas realizar? *</span>
                                     <i class='bx bx-category'></i>
-                                    <select name="tipo_pedido" id="tipo_pedido" onchange="mostrarFormularioTipo()" required>
-                                        <option value="">Seleccione tipo de pedido</option>
-                                        <option value="Domicilio">Domicilio</option>
-                                        <option value="Evento">Evento</option>
-                                    </select>
-                                </label>
-                                <label>
-                                    <span class="label-texto">Cliente</span>
-                                    <i class='bx bx-user'></i>
-                                    <select name="cliente" required>
-                                        <option value="">Seleccione cliente</option>
-                                        <option value="1">Juan Pérez</option>
-                                        <option value="2">María García</option>
-                                        <option value="3">Carlos López</option>
-                                    </select>
-                                </label>
-                            </div>
-
-                            <div class="fila-campos">
-                                <label>
-                                    <span class="label-texto">Empleado Asignado</span>
-                                    <i class='bx bx-user-circle'></i>
-                                    <select name="empleado" required>
-                                        <option value="">Seleccione empleado</option>
-                                        <option value="1">Ana Martínez</option>
-                                        <option value="2">Pedro Sánchez</option>
-                                        <option value="3">Laura Torres</option>
+                                    <select name="tipoPedido" id="tipo_pedido" onchange="mostrarFormularioTipo()" required>
+                                        <option value="">Seleccione el tipo de pedido</option>
+                                        <option value="domicilio">Domicilio</option>
+                                        <option value="evento">Evento</option>
                                     </select>
                                 </label>
                             </div>
                         </div>
 
-                        <!-- 📝 DOMICILIO -->
+                        <!-- FORMULARIO DOMICILIO -->
                         <div class="grupo-campos" id="formulario_domicilio" style="display:none">
                             <h3 class="titulo-seccion">Información del Domicilio</h3>
-                            
+
                             <div class="campo-completo">
                                 <label>
-                                    <span class="label-texto">Dirección</span>
+                                    <span class="label-texto">Dirección de Entrega *</span>
                                     <i class='bx bx-map'></i>
-                                    <input type="text" name="direccion" placeholder="Dirección del domicilio" maxlength="60">
+                                    <input type="text" 
+                                           name="direcDomi" 
+                                           id="direcDomi"
+                                           placeholder="Ej: Calle 123 #45-67, Apto 301" 
+                                           maxlength="60">
                                 </label>
+                                <div class="mensaje-error" id="error-direcDomi">
+                                    <i class='bx bx-error-circle'></i>
+                                    <span></span>
+                                </div>
                             </div>
 
-                            <div class="fila-campos">
+                            <div class="campo-completo">
                                 <label>
-                                    <span class="label-texto">Fecha de Entrega</span>
-                                    <i class='bx bxs-calendar'></i>
-                                    <input type="date" name="fecha_domicilio" id="fecha-domicilio">
-                                </label>
-                                <label>
-                                    <span class="label-texto">Hora de Entrega</span>
-                                    <i class='bx bx-time'></i>
-                                    <input type="time" name="hora_entrega">
-                                </label>
-                            </div>
-
-                            <div class="fila-campos">
-                                <label>
-                                    <span class="label-texto">Estado del Domicilio</span>
-                                    <i class='bx bx-list-ul'></i>
-                                    <select name="estado_domicilio">
-                                        <option value="">Estado del domicilio</option>
-                                        <option value="Entregado">Entregado</option>
-                                        <option value="Pendiente">Pendiente</option>
-                                    </select>
-                                </label>
-                                <label>
-                                    <span class="label-texto">Barrio</span>
+                                    <span class="label-texto">Barrio *</span>
                                     <i class='bx bx-map-pin'></i>
-                                    <select name="barrio">
+                                    <select name="idBarrioDomiFk" id="idBarrioDomiFk">
                                         <option value="">Seleccione el barrio</option>
-                                        <option value="1">Centro - Bogotá</option>
-                                        <option value="2">Chapinero - Bogotá</option>
-                                        <option value="3">Usaquén - Bogotá</option>
+                                        <option th:each="barrio : ${barrios}" 
+                                                th:value="${barrio.id_barrio_pk}" 
+                                                th:text="${barrio.nom_barrio}">
+                                        </option>
                                     </select>
                                 </label>
+                                <div class="mensaje-error" id="error-idBarrioDomiFk">
+                                    <i class='bx bx-error-circle'></i>
+                                    <span></span>
+                                </div>
                             </div>
 
-                            <!-- 📝 Agregar Barrio -->
-                            <div class="subseccion">
-                                <h4>Barrio</h4>
-                                <details class="detalles-expandible">
-                                    <summary><strong>+ Agregar un nuevo barrio</strong></summary>
-                                    <div class="contenido-expandible">
-                                        <label>
-                                            <span class="label-texto">Nombre del Barrio</span>
-                                            <i class='bx bx-rename'></i>
-                                            <input type="text" name="nombre_barrio" placeholder="Nombre Barrio">
-                                        </label>
-                                        <label>
-                                            <span class="label-texto">ID Localidad</span>
-                                            <i class='bx bx-map'></i>
-                                            <input type="number" name="id_localidad" placeholder="ID Localidad" min="1">
-                                        </label>
+                            <div class="fila-campos">
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Fecha de Entrega *</span>
+                                        <i class='bx bxs-calendar'></i>
+                                        <input type="date" 
+                                               name="fechaDomi" 
+                                               id="fecha-domicilio">
+                                    </label>
+                                    <div class="mensaje-error" id="error-fecha-domicilio">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
                                     </div>
-                                </details>
-                            </div>
-
-                            <!-- 📝 Agregar Localidad -->
-                            <div class="subseccion">
-                                <h4>Localidad</h4>
-                                <details class="detalles-expandible">
-                                    <summary><strong>+ Agregar una nueva localidad</strong></summary>
-                                    <div class="contenido-expandible">
-                                        <label>
-                                            <span class="label-texto">Nombre de la Localidad</span>
-                                            <i class='bx bx-rename'></i>
-                                            <input type="text" name="nombre_localidad" placeholder="Nombre Localidad">
-                                        </label>
-                                        <label>
-                                            <span class="label-texto">Código Postal</span>
-                                            <i class='bx bx-hash'></i>
-                                            <input type="number" name="codigo_postal" placeholder="Código Postal" min="1">
-                                        </label>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Hora de Entrega (10:00 AM - 8:00 PM) *</span>
+                                        <i class='bx bx-time'></i>
+                                        <input type="time" 
+                                               name="horaEntregaDomi" 
+                                               id="horaEntregaDomi">
+                                    </label>
+                                    <div class="mensaje-error" id="error-horaEntregaDomi">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
                                     </div>
-                                </details>
+                                </div>
                             </div>
                         </div>
 
                         <!-- FORMULARIO EVENTO -->
                         <div class="grupo-campos" id="formulario_evento" style="display:none">
                             <h3 class="titulo-seccion">Información del Evento</h3>
-                            
-                            <div class="fila-campos">
+
+                            <div class="campo-completo">
                                 <label>
-                                    <span class="label-texto">Nombre del Evento</span>
+                                    <span class="label-texto">Nombre del Evento *</span>
                                     <i class='bx bx-edit'></i>
-                                    <input type="text" name="nombre_evento" placeholder="Nombre del Evento" maxlength="20">
+                                    <input type="text" 
+                                           name="nomEvento" 
+                                           id="nomEvento"
+                                           placeholder="Ej: Boda de Juan y María" 
+                                           maxlength="20">
                                 </label>
-                                <label>
-                                    <span class="label-texto">Fecha del Evento</span>
-                                    <i class='bx bxs-calendar'></i>
-                                    <input type="date" name="fecha_evento" id="fecha-evento">
-                                </label>
+                                <div class="mensaje-error" id="error-nomEvento">
+                                    <i class='bx bx-error-circle'></i>
+                                    <span></span>
+                                </div>
                             </div>
 
                             <div class="fila-campos">
-                                <label>
-                                    <span class="label-texto">Hora de Inicio</span>
-                                    <i class='bx bx-time'></i>
-                                    <input type="time" name="hora_inicio" placeholder="Hora de Inicio">
-                                </label>
-                                <label>
-                                    <span class="label-texto">Hora de Fin</span>
-                                    <i class='bx bx-time-five'></i>
-                                    <input type="time" name="hora_fin" placeholder="Hora de Fin">
-                                </label>
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Fecha del Evento (mínimo 5 días) *</span>
+                                        <i class='bx bxs-calendar'></i>
+                                        <input type="date" 
+                                               name="fechaEvento" 
+                                               id="fecha-evento">
+                                    </label>
+                                    <div class="mensaje-error" id="error-fecha-evento">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
+                                    </div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Cantidad de Invitados *</span>
+                                        <i class='bx bx-user-plus'></i>
+                                        <input type="number" 
+                                               name="cantInviEvento" 
+                                               id="cantInviEvento"
+                                               placeholder="Número de personas" 
+                                               min="1">
+                                    </label>
+                                    <div class="mensaje-error" id="error-cantInviEvento">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="fila-campos">
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Hora de Inicio *</span>
+                                        <i class='bx bx-time'></i>
+                                        <input type="time" 
+                                               name="horaInicioEvento" 
+                                               id="horaInicioEvento">
+                                    </label>
+                                    <div class="mensaje-error" id="error-horaInicioEvento">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
+                                    </div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Hora de Fin *</span>
+                                        <i class='bx bx-time-five'></i>
+                                        <input type="time" 
+                                               name="horaFinEvento" 
+                                               id="horaFinEvento">
+                                    </label>
+                                    <div class="mensaje-error" id="error-horaFinEvento">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="campo-completo">
                                 <label>
-                                    <span class="label-texto">Ubicación</span>
+                                    <span class="label-texto">Ubicación *</span>
                                     <i class='bx bx-map'></i>
-                                    <input type="text" name="ubicacion" placeholder="Ubicación del evento" maxlength="30">
+                                    <input type="text" 
+                                           name="ubiEvento" 
+                                           id="ubiEvento"
+                                           placeholder="Ej: Salón Principal, Terraza, Jardín" 
+                                           maxlength="30">
                                 </label>
+                                <div class="mensaje-error" id="error-ubiEvento">
+                                    <i class='bx bx-error-circle'></i>
+                                    <span></span>
+                                </div>
                             </div>
 
                             <div class="fila-campos">
-                                <label>
-                                    <span class="label-texto">Cantidad de Invitados</span>
-                                    <i class='bx bx-user-plus'></i>
-                                    <input type="number" name="cantidad_invitados" placeholder="Cantidad de Invitados" min="1">
-                                </label>
-                                <label>
-                                    <span class="label-texto">Estado del Evento</span>
-                                    <i class='bx bx-list-ul'></i>
-                                    <select name="estado_evento">
-                                        <option value="">Estado del evento</option>
-                                        <option value="Pendiente">Pendiente</option>
-                                        <option value="En revisión">En revisión</option>
-                                        <option value="Aprobado">Aprobado</option>
-                                        <option value="Rechazado">Rechazado</option>
-                                        <option value="Programado">Programado</option>
-                                        <option value="En progreso">En progreso</option>
-                                        <option value="Finalizado">Finalizado</option>
-                                    </select>
-                                </label>
-                            </div>
-
-                            <div class="fila-campos">
-                                <label>
-                                    <span class="label-texto">Tipo de Evento</span>
-                                    <i class='bx bx-category'></i>
-                                    <select name="tipo_evento">
-                                        <option value="">Seleccione el tipo de evento</option>
-                                        <option value="1">Boda</option>
-                                        <option value="2">Cumpleaños</option>
-                                        <option value="3">Corporativo</option>
-                                        <option value="4">Graduación</option>
-                                    </select>
-                                </label>
-                                <label>
-                                    <span class="label-texto">Mesa</span>
-                                    <i class='bx bx-table'></i>
-                                    <select name="mesa">
-                                        <option value="">Seleccione la mesa</option>
-                                        <option value="1">Mesa 1 (Capacidad: 8) - Disponible</option>
-                                        <option value="2">Mesa 2 (Capacidad: 10) - Disponible</option>
-                                        <option value="3">Mesa 3 (Capacidad: 6) - Ocupada</option>
-                                    </select>
-                                </label>
-                            </div>
-
-                            <!-- 📝 Agregar Tipo Evento -->
-                            <div class="subseccion">
-                                <h4>Tipo Evento</h4>
-                                <details class="detalles-expandible">
-                                    <summary><strong>+ Agregar un tipo de evento</strong></summary>
-                                    <div class="contenido-expandible">
-                                        <label>
-                                            <span class="label-texto">Nombre del Evento</span>
-                                            <i class='bx bx-rename'></i>
-                                            <input type="text" name="nuevo_tipo_evento" placeholder="Nombre Evento">
-                                        </label>
-                                        <label>
-                                            <span class="label-texto">Descripción</span>
-                                            <i class='bx bx-edit-alt'></i>
-                                            <input type="text" name="descripcion_evento" placeholder="Descripción" maxlength="50">
-                                        </label>
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Tipo de Evento *</span>
+                                        <i class='bx bx-category'></i>
+                                        <select name="idTipoEventoFk" id="idTipoEventoFk">
+                                            <option value="">Seleccione el tipo de evento</option>
+                                            <option th:each="tipo : ${tiposEvento}" 
+                                                    th:value="${tipo.id_tipo_evento_pk}" 
+                                                    th:text="${tipo.nom_tipo_evento}">
+                                            </option>
+                                        </select>
+                                    </label>
+                                    <div class="mensaje-error" id="error-idTipoEventoFk">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
                                     </div>
-                                </details>
-                            </div>
-
-                            <!-- 📝 Agregar Mesa -->
-                            <div class="subseccion">
-                                <h4>Mesa</h4>
-                                <details class="detalles-expandible">
-                                    <summary><strong>+ Agregar una nueva mesa</strong></summary>
-                                    <div class="contenido-expandible">
-                                        <label>
-                                            <span class="label-texto">Número de Mesa</span>
-                                            <i class='bx bx-hash'></i>
-                                            <input type="number" name="numero_mesa" placeholder="Número de Mesa" min="1">
-                                        </label>
-                                        <label>
-                                            <span class="label-texto">Capacidad</span>
-                                            <i class='bx bx-user-plus'></i>
-                                            <input type="number" name="capacidad_mesa" placeholder="Capacidad" min="1">
-                                        </label>
-                                        <label>
-                                            <span class="label-texto">Estado de la Mesa</span>
-                                            <i class='bx bx-list-ul'></i>
-                                            <select name="estado_mesa">
-                                                <option value="">Seleccione estado de la mesa</option>
-                                                <option value="Disponible">Disponible</option>
-                                                <option value="Ocupada">Ocupada</option>
-                                            </select>
-                                        </label>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label>
+                                        <span class="label-texto">Mesa Disponible *</span>
+                                        <i class='bx bx-table'></i>
+                                        <select name="idMesaEventoFk" id="idMesaEventoFk">
+                                            <option value="">Seleccione una mesa</option>
+                                            <option th:each="mesa : ${mesas}" 
+                                                    th:value="${mesa.id_mesa_pk}" 
+                                                    th:text="'Mesa ' + ${mesa.num_mesa} + ' - Capacidad: ' + ${mesa.capa_mesa} + ' personas'">
+                                            </option>
+                                        </select>
+                                    </label>
+                                    <div class="mensaje-error" id="error-idMesaEventoFk">
+                                        <i class='bx bx-error-circle'></i>
+                                        <span></span>
                                     </div>
-                                </details>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Botones -->
                         <div class="separador-botones">
                             <div class="button">
-                                <button type="submit">
-                                    <i class='bx bx-cart'></i> Seguir con el pedido
+                                <button type="submit" class="btn-primario">
+                                    <i class='bx bx-save'></i> Crear Pedido
                                 </button>
-                                <button type="button" th:onclick="|window.location.href='@{/pedidos}'|">
-                                    <i class='bx bx-search'></i> Ver Pedidos
+                                <button type="button" class="btn-secundario" th:onclick="|window.location.href='@{/usuario/carta}'|">
+                                    <i class='bx bx-arrow-back'></i> Volver a la Carta
                                 </button>
                             </div>
                         </div>
@@ -391,7 +385,6 @@
             dropdown.classList.toggle('show');
         }
 
-        // Cerrar dropdown al hacer clic fuera
         window.onclick = function(event) {
             if (!event.target.closest('.user-profile-container')) {
                 const dropdown = document.getElementById('userDropdown');
@@ -401,29 +394,352 @@
             }
         }
 
+        // Función para mostrar error en un campo
+        function mostrarError(campoId, mensaje) {
+            const campo = document.getElementById(campoId);
+            const errorDiv = document.getElementById('error-' + campoId);
+
+            if (campo && errorDiv) {
+                campo.classList.add('campo-error');
+                campo.classList.remove('campo-valido');
+                errorDiv.querySelector('span').textContent = mensaje;
+                errorDiv.classList.add('show');
+            }
+        }
+
+        // Función para limpiar error de un campo
+        function limpiarError(campoId) {
+            const campo = document.getElementById(campoId);
+            const errorDiv = document.getElementById('error-' + campoId);
+
+            if (campo && errorDiv) {
+                campo.classList.remove('campo-error');
+                errorDiv.classList.remove('show');
+
+                // Si el campo tiene valor, marcarlo como válido
+                if (campo.value.trim() !== '') {
+                    campo.classList.add('campo-valido');
+                }
+            }
+        }
+
+        // Función para limpiar todos los errores
+        function limpiarTodosLosErrores() {
+            const errores = document.querySelectorAll('.mensaje-error');
+            errores.forEach(error => error.classList.remove('show'));
+
+            const campos = document.querySelectorAll('.campo-error');
+            campos.forEach(campo => campo.classList.remove('campo-error'));
+        }
+
+        // Validar hora de domicilio (10:00 AM - 8:00 PM)
+        function validarHoraDomicilio(hora) {
+            if (!hora) return false;
+
+            const [hours, minutes] = hora.split(':').map(Number);
+            const horaEnMinutos = hours * 60 + minutes;
+            const horaInicio = 10 * 60; // 10:00 AM
+            const horaFin = 20 * 60; // 8:00 PM
+
+            return horaEnMinutos >= horaInicio && horaEnMinutos <= horaFin;
+        }
+
+        // Validar fecha de evento (mínimo 5 días de anticipación)
+        function validarFechaEvento(fecha) {
+            if (!fecha) return false;
+
+            const fechaSeleccionada = new Date(fecha + 'T00:00:00');
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            const cincoDialas = new Date(hoy);
+            cincoDialas.setDate(cincoDialas.getDate() + 5);
+
+            return fechaSeleccionada >= cincoDialas;
+        }
+
+        // Validar solo letras y espacios
+        function validarSoloLetrasYEspacios(texto) {
+            const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+            return regex.test(texto);
+        }
+
+        // Validar hora de fin mayor a hora de inicio
+        function validarHorasEvento(horaInicio, horaFin) {
+            if (!horaInicio || !horaFin) return false;
+
+            const [hInicio, mInicio] = horaInicio.split(':').map(Number);
+            const [hFin, mFin] = horaFin.split(':').map(Number);
+
+            const minutosInicio = hInicio * 60 + mInicio;
+            const minutosFin = hFin * 60 + mFin;
+
+            return minutosFin > minutosInicio;
+        }
+
         function mostrarFormularioTipo() {
             const tipoPedido = document.getElementById('tipo_pedido').value;
             const formularioDomicilio = document.getElementById('formulario_domicilio');
             const formularioEvento = document.getElementById('formulario_evento');
-            
+
+            // Limpiar todos los errores
+            limpiarTodosLosErrores();
+
             // Ocultar ambos formularios
             formularioDomicilio.style.display = 'none';
             formularioEvento.style.display = 'none';
-            
-            // Mostrar el formulario correspondiente
-            if (tipoPedido === 'Domicilio') {
+
+            // Limpiar y deshabilitar campos de domicilio
+            const camposDomicilio = [
+                'direcDomi', 'idBarrioDomiFk', 'fecha-domicilio', 'horaEntregaDomi'
+            ];
+            camposDomicilio.forEach(id => {
+                const campo = document.getElementById(id);
+                if (campo) {
+                    campo.required = false;
+                    campo.value = '';
+                    campo.classList.remove('campo-error', 'campo-valido');
+                }
+            });
+
+            // Limpiar y deshabilitar campos de evento
+            const camposEvento = [
+                'nomEvento', 'fecha-evento', 'cantInviEvento',
+                'horaInicioEvento', 'horaFinEvento', 'ubiEvento',
+                'idTipoEventoFk', 'idMesaEventoFk'
+            ];
+            camposEvento.forEach(id => {
+                const campo = document.getElementById(id);
+                if (campo) {
+                    campo.required = false;
+                    campo.value = '';
+                    campo.classList.remove('campo-error', 'campo-valido');
+                }
+            });
+
+            // Mostrar y habilitar según selección
+            if (tipoPedido === 'domicilio') {
                 formularioDomicilio.style.display = 'block';
-            } else if (tipoPedido === 'Evento') {
+                camposDomicilio.forEach(id => {
+                    const campo = document.getElementById(id);
+                    if (campo) {
+                        campo.required = true;
+                    }
+                });
+            } else if (tipoPedido === 'evento') {
                 formularioEvento.style.display = 'block';
+                camposEvento.forEach(id => {
+                    const campo = document.getElementById(id);
+                    if (campo) {
+                        campo.required = true;
+                    }
+                });
             }
         }
 
-        // Establecer fecha actual por defecto
+        // Configurar fecha mínima en los campos de fecha
         document.addEventListener('DOMContentLoaded', function() {
-            const fechaInput = document.getElementById('fecha-pedido');
             const today = new Date().toISOString().split('T')[0];
-            fechaInput.value = today;
+            const fechaDomicilio = document.getElementById('fecha-domicilio');
+            const fechaEvento = document.getElementById('fecha-evento');
+
+            if (fechaDomicilio) {
+                fechaDomicilio.min = today;
+            }
+
+            // Para eventos, la fecha mínima es hoy + 5 días
+            if (fechaEvento) {
+                const cincoDialas = new Date();
+                cincoDialas.setDate(cincoDialas.getDate() + 5);
+                fechaEvento.min = cincoDialas.toISOString().split('T')[0];
+            }
+
+            // Validación en tiempo real para hora de domicilio
+            const horaEntregaDomi = document.getElementById('horaEntregaDomi');
+            if (horaEntregaDomi) {
+                horaEntregaDomi.addEventListener('blur', function() {
+                    if (this.value) {
+                        if (!validarHoraDomicilio(this.value)) {
+                            mostrarError('horaEntregaDomi', 'El horario de entrega debe ser entre 10:00 AM y 8:00 PM');
+                        } else {
+                            limpiarError('horaEntregaDomi');
+                        }
+                    }
+                });
+            }
+
+            // Validación en tiempo real para nombre de evento
+            const nomEvento = document.getElementById('nomEvento');
+            if (nomEvento) {
+                nomEvento.addEventListener('input', function() {
+                    // Permitir escribir pero validar al salir del campo
+                    this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+                });
+
+                nomEvento.addEventListener('blur', function() {
+                    if (this.value && !validarSoloLetrasYEspacios(this.value)) {
+                        mostrarError('nomEvento', 'El nombre del evento solo puede contener letras y espacios');
+                    } else if (this.value) {
+                        limpiarError('nomEvento');
+                    }
+                });
+            }
+
+            // Validación en tiempo real para fecha de evento
+            const campoFechaEvento = document.getElementById('fecha-evento');
+            if (campoFechaEvento) {
+                campoFechaEvento.addEventListener('blur', function() {
+                    if (this.value) {
+                        if (!validarFechaEvento(this.value)) {
+                            mostrarError('fecha-evento', 'El evento debe programarse con al menos 5 días de anticipación');
+                        } else {
+                            limpiarError('fecha-evento');
+                        }
+                    }
+                });
+            }
+
+            // Validación en tiempo real para horas de evento
+            const horaInicioEvento = document.getElementById('horaInicioEvento');
+            const horaFinEvento = document.getElementById('horaFinEvento');
+
+            if (horaInicioEvento && horaFinEvento) {
+                horaFinEvento.addEventListener('blur', function() {
+                    if (horaInicioEvento.value && this.value) {
+                        if (!validarHorasEvento(horaInicioEvento.value, this.value)) {
+                            mostrarError('horaFinEvento', 'La hora de fin debe ser posterior a la hora de inicio');
+                        } else {
+                            limpiarError('horaFinEvento');
+                        }
+                    }
+                });
+            }
+
+            // Validación del formulario antes de enviar
+            const form = document.getElementById('formPedido');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                limpiarTodosLosErrores();
+
+                let hayErrores = false;
+                const tipoPedido = document.getElementById('tipo_pedido').value;
+
+                if (!tipoPedido) {
+                    alert('Por favor seleccione un tipo de pedido');
+                    return false;
+                }
+
+                if (tipoPedido === 'domicilio') {
+                    const direc = document.getElementById('direcDomi').value.trim();
+                    const barrio = document.getElementById('idBarrioDomiFk').value;
+                    const fecha = document.getElementById('fecha-domicilio').value;
+                    const hora = document.getElementById('horaEntregaDomi').value;
+
+                    if (!direc) {
+                        mostrarError('direcDomi', 'La dirección es obligatoria');
+                        hayErrores = true;
+                    }
+
+                    if (!barrio) {
+                        mostrarError('idBarrioDomiFk', 'Debe seleccionar un barrio');
+                        hayErrores = true;
+                    }
+
+                    if (!fecha) {
+                        mostrarError('fecha-domicilio', 'La fecha de entrega es obligatoria');
+                        hayErrores = true;
+                    }
+
+                    if (!hora) {
+                        mostrarError('horaEntregaDomi', 'La hora de entrega es obligatoria');
+                        hayErrores = true;
+                    } else if (!validarHoraDomicilio(hora)) {
+                        mostrarError('horaEntregaDomi', 'El horario debe ser entre 10:00 AM y 8:00 PM');
+                        hayErrores = true;
+                    }
+                }
+
+                if (tipoPedido === 'evento') {
+                    const nombre = document.getElementById('nomEvento').value.trim();
+                    const fecha = document.getElementById('fecha-evento').value;
+                    const invitados = document.getElementById('cantInviEvento').value;
+                    const horaInicio = document.getElementById('horaInicioEvento').value;
+                    const horaFin = document.getElementById('horaFinEvento').value;
+                    const ubicacion = document.getElementById('ubiEvento').value.trim();
+                    const tipoEvento = document.getElementById('idTipoEventoFk').value;
+                    const mesa = document.getElementById('idMesaEventoFk').value;
+
+                    if (!nombre) {
+                        mostrarError('nomEvento', 'El nombre del evento es obligatorio');
+                        hayErrores = true;
+                    } else if (!validarSoloLetrasYEspacios(nombre)) {
+                        mostrarError('nomEvento', 'El nombre solo puede contener letras y espacios');
+                        hayErrores = true;
+                    }
+
+                    if (!fecha) {
+                        mostrarError('fecha-evento', 'La fecha del evento es obligatoria');
+                        hayErrores = true;
+                    } else if (!validarFechaEvento(fecha)) {
+                        mostrarError('fecha-evento', 'El evento debe programarse con al menos 5 días de anticipación');
+                        hayErrores = true;
+                    }
+
+                    if (!invitados) {
+                        mostrarError('cantInviEvento', 'La cantidad de invitados es obligatoria');
+                        hayErrores = true;
+                    } else if (invitados < 1) {
+                        mostrarError('cantInviEvento', 'Debe haber al menos 1 invitado');
+                        hayErrores = true;
+                    }
+
+                    if (!horaInicio) {
+                        mostrarError('horaInicioEvento', 'La hora de inicio es obligatoria');
+                        hayErrores = true;
+                    }
+
+                    if (!horaFin) {
+                        mostrarError('horaFinEvento', 'La hora de fin es obligatoria');
+                        hayErrores = true;
+                    } else if (horaInicio && !validarHorasEvento(horaInicio, horaFin)) {
+                        mostrarError('horaFinEvento', 'La hora de fin debe ser posterior a la hora de inicio');
+                        hayErrores = true;
+                    }
+
+                    if (!ubicacion) {
+                        mostrarError('ubiEvento', 'La ubicación del evento es obligatoria');
+                        hayErrores = true;
+                    }
+
+                    if (!tipoEvento) {
+                        mostrarError('idTipoEventoFk', 'Debe seleccionar el tipo de evento');
+                        hayErrores = true;
+                    }
+
+                    if (!mesa) {
+                        mostrarError('idMesaEventoFk', 'Debe seleccionar una mesa disponible');
+                        hayErrores = true;
+                    }
+                }
+
+                if (hayErrores) {
+                    // Hacer scroll al primer error
+                    const primerError = document.querySelector('.campo-error');
+                    if (primerError) {
+                        primerError.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                        primerError.focus();
+                    }
+                    return false;
+                }
+
+                // Si todo está bien, enviar el formulario
+                this.submit();
+            });
         });
     </script>
 </body>
+
 </html>

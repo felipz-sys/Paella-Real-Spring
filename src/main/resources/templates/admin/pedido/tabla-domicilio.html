@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros de Domicilios - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/pedido-tabla.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}" class="active"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Contenido Principal - Registros de Domicilios
+        ========================================================== -->
+        <div class="contenido-principal">
+            <div class="seccion-superior">
+                <div class="encabezado">
+                    <h1><i class='bx bx-package'></i> Registros de Domicilios</h1>
+                </div>
+
+                <!-- Barra de búsqueda y filtros -->
+                <div class="barra-busqueda">
+                    <div class="busqueda-container">
+                        <input type="text" placeholder="Buscar por cliente, dirección o ID...">
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <div class="filtros-rapidos">
+                        <button class="btn-filtro active">
+                            <i class='bx bx-list-ul'></i> Todos
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-time'></i> Pendientes
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-cycling'></i> En Camino
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-check-circle'></i> Entregados
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid de Tarjetas -->
+                <div class="cards-container">
+                    <!-- Mensaje si no hay domicilios -->
+                    <div th:if="${domicilios == null or domicilios.isEmpty()}" class="no-data-message">
+                        <i class='bx bx-package-x'></i>
+                        <p>No hay pedidos listos para domicilio</p>
+                    </div>
+
+                    <!-- Iteración dinámmica de domicilios -->
+                    <div th:each="domicilio : ${domicilios}" class="card">
+                        <div class="card-header">
+                            <h3 th:text="${domicilio.nom_clien + ' ' + domicilio.apellido_clien}">Juan Pérez García</h3>
+                            <span class="card-id" th:text="'#DOM-' + ${domicilio.id_domi_pk} + ' | Pedido: #PED-' + ${domicilio.id_pedido_pk}">
+                                #DOM-001 | Pedido: #PED-001
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <!-- Información del Pedido -->
+                            <div class="pedido-info">
+                                <h4><i class='bx bx-food-menu'></i> Detalles del Pedido</h4>
+                                <div class="pedido-detalles">
+                                    <p><strong>Estado del Pedido:</strong> <span class="estado-pedido listo" th:text="${domicilio.estado_pedido}">Listo</span></p>
+                                    <p><strong>Menús:</strong> <span th:text="${domicilio.items_pedido}">Paella Valenciana (x2), Sangría (x2)</span></p>
+                                    <p class="pedido-total" th:text="'Total: $' + ${#numbers.formatInteger(domicilio.total_pedido, 1, 'DEFAULT')}">Total: $85.000</p>
+                                </div>
+                            </div>
+
+                            <!-- Información del Domicilio -->
+                            <div class="card-info">
+                                <div class="info-item">
+                                    <div class="info-icon direccion">
+                                        <i class='bx bx-map'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Dirección</p>
+                                        <p class="info-value" th:text="${domicilio.direc_domi + ', ' + domicilio.nom_barrio}">
+                                            Calle 123 #45-67, Chapinero
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon telefono">
+                                        <i class='bx bx-phone'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Teléfono</p>
+                                        <p class="info-value" th:text="'+57 ' + ${domicilio.tel_cliente}">+57 300 123 4567</p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon fecha">
+                                        <i class='bx bx-calendar'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Fecha de Entrega</p>
+                                        <p class="info-value" th:text="${domicilio.fecha_domi} + ' - ' + ${domicilio.hora_entrega_domi}">
+                                            19 Nov 2025 - 14:30
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon estado">
+                                        <i class='bx bx-info-circle'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Estado del Domicilio</p>
+                                        <select class="estado-select" th:data-domicilio="${domicilio.id_domi_pk}">
+                                            <option value="pendiente" th:selected="${domicilio.estado_domi == 'pendiente'}">Pendiente</option>
+                                            <option value="en-camino" th:selected="${domicilio.estado_domi == 'en-camino'}">En Camino</option>
+                                            <option value="entregado" th:selected="${domicilio.estado_domi == 'entregado'}">Entregado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="acciones">
+                            <a th:href="@{/admin/pedido/domicilio/detalle/{id}(id=${domicilio.id_domi_pk})}" class="ver">
+                                <i class='bx bx-show'></i> Ver Detalles
+                            </a>
+                            <button class="btn-actualizar" th:onclick="'actualizarEstado(' + ${domicilio.id_domi_pk} + ')'">
+                                <i class='bx bx-save'></i> Actualizar Estado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <script>
+        function actualizarEstado(idDomicilio) {
+            // Obtener el select del domicilio específico
+            const selectEstado = document.querySelector(`select[data-domicilio="${idDomicilio}"]`);
+            
+            if (!selectEstado) {
+                console.error('❌ No se encontró el select para el domicilio:', idDomicilio);
+                alert('Error: no se encontró el campo de estado');
+                return;
+            }
+            
+            const nuevoEstado = selectEstado.value;
+            
+            console.log('🔄 Actualizando estado del domicilio', idDomicilio, 'a:', nuevoEstado);
+            
+            fetch('/admin/pedido/domicilio/actualizar-estado', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    idDomicilio: idDomicilio,
+                    nuevoEstado: nuevoEstado
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('✅ Estado actualizado correctamente');
+                    alert('✅ Estado del domicilio actualizado correctamente a: ' + nuevoEstado);
+                    
+                    // Actualizar visualmente el estado en la tabla
+                    const card = document.querySelector(`select[data-domicilio="${idDomicilio}"]`).closest('.card');
+                    if (card) {
+                        // Actualizar el badge de estado del domicilio
+                        const estadoClases = {
+                            'pendiente': 'estado-pendiente',
+                            'en-camino': 'estado-en-camino',
+                            'entregado': 'estado-entregado'
+                        };
+                        
+                        // Opcional: recargar la tabla completa después de 1 segundo
+                        setTimeout(() => {
+                            location.reload();
+                        }, 1500);
+                    }
+                } else {
+                    console.error('❌ Error al actualizar:', data.message);
+                    alert('❌ Error al actualizar el estado: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error en la solicitud:', error);
+                alert('❌ Error al conectar con el servidor');
+            });
+        }
+
+        function getCSRFToken() {
+            const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            return token || '';
+        }
+    </script>
+
+</body>
+
+</html>

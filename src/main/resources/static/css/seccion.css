@@ -6,7 +6,9 @@ Tarjetas mejoradas para empleados y clientes
 =========================================
 */
 
+
 /* ==================== 👥 SECCIÓN USUARIOS MEJORADA ==================== */
+
 .seccion-usuarios {
     margin-bottom: 3rem;
 }
@@ -19,19 +21,23 @@ Tarjetas mejoradas para empleados y clientes
     margin: 0 auto;
 }
 
+
 /* ==================== 📋 TARJETA BASE ==================== */
+
 .usuario-card {
     background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
     border-radius: var(--border-radius-xl);
     border: 2px solid transparent;
     padding: 0;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     position: relative;
     overflow: hidden;
 }
 
+
 /* Línea superior animada */
+
 .usuario-card::before {
     content: '';
     position: absolute;
@@ -48,14 +54,18 @@ Tarjetas mejoradas para empleados y clientes
     transform: scaleX(1);
 }
 
+
 /* Efecto hover principal */
+
 .usuario-card:hover {
     transform: translateY(-8px);
     box-shadow: 0 12px 40px rgba(127, 4, 4, 0.15);
     border-color: var(--primary-color);
 }
 
+
 /* Decoración de fondo radial */
+
 .usuario-card::after {
     content: '';
     position: absolute;
@@ -72,7 +82,9 @@ Tarjetas mejoradas para empleados y clientes
     opacity: 1;
 }
 
+
 /* ==================== 🎨 HEADER CON ÍCONO ==================== */
+
 .card-header {
     display: flex;
     align-items: center;
@@ -87,7 +99,9 @@ Tarjetas mejoradas para empleados y clientes
     display: inline-block;
 }
 
+
 /* Ícono circular principal */
+
 .card-icon {
     width: 110px;
     height: 110px;
@@ -96,7 +110,7 @@ Tarjetas mejoradas para empleados y clientes
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
     border: 4px solid white;
     transition: all 0.4s ease;
     position: relative;
@@ -111,7 +125,7 @@ Tarjetas mejoradas para empleados y clientes
     width: 55px;
     height: 55px;
     object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
     transition: all 0.3s ease;
 }
 
@@ -119,7 +133,9 @@ Tarjetas mejoradas para empleados y clientes
     filter: drop-shadow(0 4px 8px rgba(127, 4, 4, 0.3));
 }
 
+
 /* Badge decorativo */
+
 .card-badge {
     position: absolute;
     top: -10px;
@@ -137,11 +153,12 @@ Tarjetas mejoradas para empleados y clientes
 }
 
 @keyframes pulse {
-    0%, 100% { 
-        transform: scale(1); 
+    0%,
+    100% {
+        transform: scale(1);
     }
-    50% { 
-        transform: scale(1.05); 
+    50% {
+        transform: scale(1.05);
     }
 }
 
@@ -150,7 +167,9 @@ Tarjetas mejoradas para empleados y clientes
     color: white;
 }
 
+
 /* ==================== 📝 CONTENIDO ==================== */
+
 .card-content {
     padding: 0 2rem 2rem;
     text-align: center;
@@ -173,7 +192,9 @@ Tarjetas mejoradas para empleados y clientes
     margin-bottom: 1.5rem;
 }
 
+
 /* ==================== 📊 ESTADÍSTICAS MINI ==================== */
+
 .card-stats {
     display: flex;
     gap: 1.5rem;
@@ -202,12 +223,14 @@ Tarjetas mejoradas para empleados y clientes
     letter-spacing: 0.5px;
 }
 
+
 /* ==================== 🔘 BOTONES DE ACCIÓN ==================== */
+
 .card-actions {
     display: flex;
     gap: 0;
     padding: 0;
-    border-top: 2px solid rgba(0,0,0,0.05);
+    border-top: 2px solid rgba(0, 0, 0, 0.05);
     position: relative;
     z-index: 2;
 }
@@ -231,7 +254,9 @@ Tarjetas mejoradas para empleados y clientes
     text-decoration: none;
 }
 
+
 /* Efecto de fondo animado desde abajo */
+
 .btn-card-action::before {
     content: '';
     position: absolute;
@@ -247,7 +272,9 @@ Tarjetas mejoradas para empleados y clientes
     height: 100%;
 }
 
+
 /* Contenido del botón sobre el fondo */
+
 .btn-card-action span,
 .btn-card-action i {
     position: relative;
@@ -259,7 +286,9 @@ Tarjetas mejoradas para empleados y clientes
     color: white;
 }
 
+
 /* Bordes redondeados en las esquinas */
+
 .btn-card-action:first-child {
     border-radius: 0 0 0 var(--border-radius-xl);
 }
@@ -276,7 +305,9 @@ Tarjetas mejoradas para empleados y clientes
     font-size: 1.25rem;
 }
 
+
 /* Separador vertical entre botones */
+
 .btn-card-action:not(:last-child)::after {
     content: '';
     position: absolute;
@@ -284,23 +315,30 @@ Tarjetas mejoradas para empleados y clientes
     top: 20%;
     bottom: 20%;
     width: 2px;
-    background: rgba(0,0,0,0.05);
+    background: rgba(0, 0, 0, 0.05);
     z-index: 2;
 }
 
+
 /* ==================== 🎨 VARIACIONES POR TIPO ==================== */
 
+
 /* Tarjeta de Empleados */
+
 .empleado-card .card-badge {
     background: linear-gradient(135deg, #7f0404, #a61a1a);
 }
 
+
 /* Tarjeta de Clientes */
+
 .cliente-card .card-badge {
     background: linear-gradient(135deg, #17a2b8, #138496);
 }
 
+
 /* ==================== 📱 RESPONSIVE ==================== */
+
 @media (max-width: 992px) {
     .usuarios-grid {
         grid-template-columns: 1fr;
@@ -312,47 +350,37 @@ Tarjetas mejoradas para empleados y clientes
     .card-header {
         padding: 2rem 1.5rem 1.5rem;
     }
-
     .card-icon {
         width: 90px;
         height: 90px;
     }
-
     .card-icon img {
         width: 45px;
         height: 45px;
     }
-
     .card-badge {
         width: 38px;
         height: 38px;
     }
-
     .card-badge i {
         font-size: 1rem;
     }
-
     .card-content h3 {
         font-size: 1.5rem;
     }
-
     .card-content p {
         font-size: 0.9rem;
     }
-
     .card-stats {
         gap: 1rem;
     }
-
     .stat-number {
         font-size: 1.25rem;
     }
-
     .btn-card-action {
         font-size: 0.9rem;
         padding: 1rem;
     }
-
     .btn-card-action i {
         font-size: 1.1rem;
     }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura - La Paella Real</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+    <link rel="stylesheet" th:href="@{/css/detalle-factura.css}">
+</head>
+
+<body>
+    <div class="factura-container">
+        <div class="factura-header">
+            <h1><i class='bx bx-check-shield'></i> Factura Generada</h1>
+            <p>Factura #<span th:text="${factura?.id_factu_pk ?: '0000'}">0000</span></p>
+        </div>
+
+        <div class="factura-body">
+            <div class="estado-exito">
+                <i class='bx bx-check-circle'></i>
+                <div class="estado-exito-texto">
+                    <h2>¡Pago Exitoso!</h2>
+                    <p>Tu pedido ha sido confirmado y está siendo preparado</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-seccion">
+                    <h3><i class='bx bx-user'></i> Información del Cliente</h3>
+                    <p><strong>Nombre:</strong>
+                        <span th:text="${(factura?.nom_clien ?: '') + ' ' + (factura?.apellido_clien ?: '')}">Cliente</span>
+                    </p>
+                    <p><strong>Correo:</strong>
+                        <span th:text="${factura?.correo_clien ?: 'N/A'}">correo@email.com</span>
+                    </p>
+                    <p><strong>Teléfono:</strong>
+                        <span th:text="${factura?.tel_cliente ?: 'N/A'}">000000000</span>
+                    </p>
+                </div>
+
+                <div class="info-seccion">
+                    <h3><i class='bx bx-receipt'></i> Detalles de la Factura</h3>
+                    <p><strong>Fecha:</strong>
+                        <span th:text="${factura?.fecha_factu != null ? #temporals.format(factura.fecha_factu, 'dd/MM/yyyy') : 'N/A'}">01/01/2024</span>
+                    </p>
+                    <p><strong>Hora:</strong>
+                        <span th:text="${factura?.hora_factu != null ? #temporals.format(factura.hora_factu, 'HH:mm:ss') : 'N/A'}">00:00:00</span>
+                    </p>
+                    <p><strong>Método de Pago:</strong>
+                        <span th:text="${factura?.tipo_met_pago ?: 'N/A'}">Efectivo</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Información de entrega si es domicilio -->
+            <div th:if="${factura?.tipo_pedido == 'domicilio' and factura?.domicilio != null}" class="info-seccion" style="margin-bottom: 2rem;">
+                <h3><i class='bx bx-map'></i> Información de Entrega</h3>
+                <p><strong>Dirección:</strong>
+                    <span th:text="${factura.domicilio.direc_domi ?: 'N/A'}">Dirección</span>
+                </p>
+                <p><strong>Barrio:</strong>
+                    <span th:text="${factura.domicilio.nom_barrio ?: 'N/A'}">Barrio</span>
+                </p>
+                <p><strong>Localidad:</strong>
+                    <span th:text="${factura.domicilio.nom_local ?: 'N/A'}">Localidad</span>
+                </p>
+                <p><strong>Fecha de Entrega:</strong>
+                    <span th:text="${factura.domicilio.fecha_domi != null ? #temporals.format(factura.domicilio.fecha_domi, 'dd/MM/yyyy') : 'N/A'}">01/01/2024</span>
+                </p>
+                <p><strong>Hora de Entrega:</strong>
+                    <span th:text="${factura.domicilio.hora_entrega_domi != null ? #temporals.format(factura.domicilio.hora_entrega_domi, 'HH:mm') : 'N/A'}">00:00</span>
+                </p>
+            </div>
+
+            <table class="items-tabla">
+                <thead>
+                    <tr>
+                        <th>Cantidad</th>
+                        <th>Producto</th>
+                        <th>Precio Unit.</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${factura?.items == null or #lists.isEmpty(factura.items)}">
+                        <td colspan="4" style="text-align: center; color: #666;">No hay items en esta factura</td>
+                    </tr>
+                    <tr th:each="item : ${factura?.items ?: {}}">
+                        <td th:text="${item?.cant_detalle_pedi_menu ?: 0}">1</td>
+                        <td th:text="${item?.nom_menu ?: 'Producto'}">Producto</td>
+                        <td th:text="'$' + ${item?.precio_detalle_pedi_menu != null ? #numbers.formatDecimal(item.precio_detalle_pedi_menu, 0, 'POINT', 0, 'COMMA') : '0'}">$0</td>
+                        <td th:text="'$' + ${item?.subtotal_detalle_pedi_menu != null ? #numbers.formatDecimal(item.subtotal_detalle_pedi_menu, 0, 'POINT', 0, 'COMMA') : '0'}">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="totales-seccion">
+                <div class="total-item">
+                    <span>Subtotal:</span>
+                    <span th:text="'$' + ${factura?.total_factu != null ? #numbers.formatDecimal(factura.total_factu - 5000, 0, 'POINT', 0, 'COMMA') : '0'}">$0</span>
+                </div>
+                <div class="total-item" th:if="${factura?.tipo_pedido == 'domicilio'}">
+                    <span>Domicilio:</span>
+                    <span>$5,000</span>
+                </div>
+                <div class="total-item final">
+                    <span>TOTAL:</span>
+                    <span th:text="'$' + ${factura?.total_factu != null ? #numbers.formatDecimal(factura.total_factu, 0, 'POINT', 0, 'COMMA') : '0'}">$0</span>
+                </div>
+            </div>
+
+            <div class="acciones-factura">
+                <button class="btn btn-primario" th:onclick="'window.location.href=\'/usuario/factura/imprimir/' + ${factura?.id_factu_pk ?: 0} + '\''">
+                    <i class='bx bx-printer'></i> Imprimir Factura
+                </button>
+                <button class="btn btn-secundario" onclick="window.location.href='/usuario/inicio'">
+                    <i class='bx bx-home'></i> Volver al Inicio
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

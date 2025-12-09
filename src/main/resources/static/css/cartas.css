@@ -16,24 +16,20 @@ Interfaz para el admin y empleado
     --warning-color: #ffc107;
     --danger-color: #dc3545;
     --info-color: #17a2b8;
-    
     --bg-primary: #ffffff;
     --bg-secondary: #f8f9fa;
     --bg-light: #fafbfc;
     --text-primary: #2c3e50;
     --text-secondary: #6c757d;
     --text-muted: #adb5bd;
-    
-    --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
-    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
-    --shadow-xl: 0 16px 48px rgba(0,0,0,0.2);
-    
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+    --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.2);
     --border-radius-sm: 8px;
     --border-radius-md: 12px;
     --border-radius-lg: 16px;
     --border-radius-xl: 24px;
-    
     --transition-fast: 0.2s ease;
     --transition-normal: 0.3s ease;
     --transition-slow: 0.5s ease;
@@ -53,12 +49,16 @@ body {
     overflow-x: hidden;
 }
 
+
 /* ==================== 📋 BARRA LATERAL CONTAINER ==================== */
+
 .barra-lateral {
     display: flex;
 }
 
+
 /* ==================== 📋 SIDEBAR IZQUIERDA ==================== */
+
 .sidebar-izquierda {
     width: 240px;
     background-color: #7f0404;
@@ -80,8 +80,8 @@ body {
     height: auto;
     margin: 0 auto 30px auto;
     display: block;
-    border-radius: 0; 
-    box-shadow: none; 
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .sidebar-izquierda ul {
@@ -117,7 +117,9 @@ body {
     color: #ffd6d6;
 }
 
+
 /* ==================== 👤 CERRAR SESIÓN ==================== */
+
 .btn-logout {
     display: flex;
     align-items: center;
@@ -145,7 +147,9 @@ body {
     font-size: 20px;
 }
 
+
 /* ==================== 📋 CONTENIDO PRINCIPAL ==================== */
+
 .contenido-principal {
     margin-left: 240px;
     padding: 40px 30px;
@@ -153,7 +157,9 @@ body {
     width: calc(100% - 240px);
 }
 
+
 /* ==================== 📦 SECCIÓN SUPERIOR ==================== */
+
 .seccion-superior {
     background: var(--bg-primary);
     border-radius: var(--border-radius-xl);
@@ -162,7 +168,9 @@ body {
     border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
+
 /* ==================== 📝 ENCABEZADO ==================== */
+
 .encabezado {
     text-align: center;
     margin-bottom: 35px;
@@ -191,7 +199,9 @@ body {
     letter-spacing: -0.5px;
 }
 
+
 /* ==================== 📇 GRID DE TARJETAS ==================== */
+
 .cards-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
@@ -199,7 +209,9 @@ body {
     margin-top: 20px;
 }
 
+
 /* ==================== 🎴 TARJETA INDIVIDUAL ==================== */
+
 .card {
     background: var(--bg-primary);
     border-radius: var(--border-radius-lg);
@@ -215,7 +227,9 @@ body {
     border-color: rgba(127, 4, 4, 0.15);
 }
 
+
 /* ==================== 📌 CARD HEADER ==================== */
+
 .card-header {
     background: var(--bg-light);
     padding: 20px;
@@ -245,7 +259,9 @@ body {
     letter-spacing: 0.5px;
 }
 
+
 /* ==================== 📄 CARD BODY ==================== */
+
 .card-body {
     padding: 25px 20px;
 }
@@ -256,7 +272,9 @@ body {
     gap: 15px;
 }
 
+
 /* ==================== ℹ️ INFO ITEM ==================== */
+
 .info-item {
     display: flex;
     align-items: flex-start;
@@ -321,7 +339,9 @@ body {
     word-wrap: break-word;
 }
 
+
 /* ==================== 🏷️ ESTADO BADGE ==================== */
+
 .estado-badge {
     display: inline-block;
     padding: 0.35rem 0.9rem;
@@ -344,7 +364,9 @@ body {
     border: 2px solid rgba(220, 53, 69, 0.3);
 }
 
+
 /* ==================== 🔘 ACCIONES ==================== */
+
 .acciones {
     display: flex;
     gap: 12px;
@@ -376,7 +398,9 @@ body {
     font-size: 1.1rem;
 }
 
+
 /* 📝 Botón Editar */
+
 .editar {
     background: var(--text-secondary);
     color: white;
@@ -388,7 +412,9 @@ body {
     box-shadow: var(--shadow-md);
 }
 
+
 /* 🗑️ Botón Eliminar */
+
 .eliminar {
     background: var(--danger-color);
     color: white;
@@ -406,7 +432,9 @@ body {
     box-shadow: var(--shadow-sm);
 }
 
+
 /* ==================== 📱 RESPONSIVE DESIGN ==================== */
+
 @media (max-width: 1400px) {
     .cards-container {
         grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -418,12 +446,10 @@ body {
     .sidebar-izquierda {
         width: 70px;
     }
-    
     .sidebar-izquierda span,
     .logo img {
         display: none;
     }
-    
     .contenido-principal {
         margin-left: 70px;
         width: calc(100% - 70px);
@@ -436,41 +462,33 @@ body {
         width: 100%;
         padding: 20px 15px;
     }
-    
     .sidebar-izquierda {
         transform: translateX(-100%);
         transition: transform var(--transition-normal);
     }
-
     .seccion-superior {
         padding: 25px 20px;
         border-radius: var(--border-radius-lg);
     }
-
     .encabezado h1 {
         font-size: 1.6rem;
     }
-
     .cards-container {
         grid-template-columns: 1fr;
         gap: 15px;
     }
-
     .card-header {
         padding: 15px;
         flex-direction: column;
         align-items: flex-start;
     }
-
     .card-body {
         padding: 20px 15px;
     }
-
     .acciones {
         padding: 15px;
         flex-direction: column;
     }
-
     .acciones a,
     .acciones button {
         width: 100%;
@@ -482,53 +500,42 @@ body {
         padding: 20px 15px;
         border-radius: var(--border-radius-md);
     }
-
     .encabezado {
         margin-bottom: 25px;
         padding-bottom: 15px;
     }
-
     .encabezado h1 {
         font-size: 1.4rem;
     }
-
     .card {
         border-radius: var(--border-radius-md);
     }
-
     .card-header h3 {
         font-size: 1.1rem;
     }
-
     .card-id {
         font-size: 0.7rem;
         padding: 0.3rem 0.7rem;
     }
-
     .info-item {
         padding: 10px;
         gap: 12px;
     }
-
     .info-icon {
         width: 35px;
         height: 35px;
         font-size: 1rem;
     }
-
     .info-label {
         font-size: 0.75rem;
     }
-
     .info-value {
         font-size: 0.9rem;
     }
-
     .acciones {
         gap: 10px;
         padding: 12px;
     }
-
     .acciones a,
     .acciones button {
         padding: 10px 16px;
@@ -536,7 +543,9 @@ body {
     }
 }
 
+
 /* ==================== 🎯 SCROLLBAR PERSONALIZADA ==================== */
+
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -557,7 +566,9 @@ body {
     background: var(--primary-dark);
 }
 
+
 /* ==================== 🎨 ANIMACIONES ==================== */
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -577,10 +588,25 @@ body {
     animation: fadeIn 0.5s ease;
 }
 
-/* ==================== 🔧 UTILIDADES ==================== */
-.text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
 
-.hidden { display: none !important; }
-.visible { display: block !important; }
+/* ==================== 🔧 UTILIDADES ==================== */
+
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.visible {
+    display: block !important;
+}

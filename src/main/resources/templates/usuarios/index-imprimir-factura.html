@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imprimir Factura - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/imprimir-factura.css}">
+</head>
+
+<body>
+    <div class="factura-ticket">
+        <div class="header-ticket">
+            <h1>LA PAELLA REAL</h1>
+            <p>Calle 123 #45-67, Bogotá D.C.</p>
+            <p>Tel: (601) 234-5678</p>
+            <p>www.lapaellareal.com</p>
+        </div>
+
+        <div class="seccion">
+            <h2>📄 Factura de Venta</h2>
+            <div class="info-linea">
+                <span>Factura No:</span>
+                <strong th:text="${factura.id_factu_pk}">0000</strong>
+            </div>
+            <div class="info-linea">
+                <span>Fecha:</span>
+                <span th:text="${#temporals.format(factura.fecha_factu, 'dd/MM/yyyy')}">01/01/2024</span>
+            </div>
+            <div class="info-linea">
+                <span>Hora:</span>
+                <span th:text="${#temporals.format(factura.hora_factu, 'HH:mm:ss')}">00:00:00</span>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h2>👤 Cliente</h2>
+            <p th:text="${factura.nom_clien + ' ' + factura.apellido_clien}">Nombre del Cliente</p>
+            <div class="info-linea">
+                <span>Teléfono:</span>
+                <span th:text="${factura.tel_cliente}">000000000</span>
+            </div>
+            <div class="info-linea">
+                <span>Correo:</span>
+                <span th:text="${factura.correo_clien}">correo@email.com</span>
+            </div>
+        </div>
+
+        <!-- Información de entrega si es domicilio -->
+        <div th:if="${factura.tipo_pedido == 'domicilio' and factura.domicilio != null}" class="seccion">
+            <h2>🚚 Entrega a Domicilio</h2>
+            <p th:text="${factura.domicilio.direc_domi}">Dirección</p>
+            <div class="info-linea">
+                <span>Barrio:</span>
+                <span th:text="${factura.domicilio.nom_barrio + ', ' + factura.domicilio.nom_local}">Barrio</span>
+            </div>
+            <div class="info-linea">
+                <span>Entrega:</span>
+                <span th:text="${#temporals.format(factura.domicilio.fecha_domi, 'dd/MM/yyyy') + ' - ' + #temporals.format(factura.domicilio.hora_entrega_domi, 'HH:mm')}">Fecha y hora</span>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h2>🍽️ Detalle del Pedido</h2>
+            <table class="tabla-items">
+                <thead>
+                    <tr>
+                        <th>Cant.</th>
+                        <th>Producto</th>
+                        <th>P. Unit</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${factura.items}">
+                        <td th:text="${item.cant_detalle_pedi_menu}">1</td>
+                        <td th:text="${item.nom_menu}">Producto</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.precio_detalle_pedi_menu, 0, 'POINT', 0, 'COMMA')}">$0</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.subtotal_detalle_pedi_menu, 0, 'POINT', 0, 'COMMA')}">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="totales">
+                <div class="total-linea">
+                    <span>Subtotal:</span>
+                    <span th:text="'$' + ${#numbers.formatDecimal(factura.total_factu - 5000, 0, 'POINT', 0, 'COMMA')}">$0</span>
+                </div>
+                <div class="total-linea" th:if="${factura.tipo_pedido == 'domicilio'}">
+                    <span>Domicilio:</span>
+                    <span>$5,000</span>
+                </div>
+                <div class="total-linea final">
+                    <span>TOTAL A PAGAR:</span>
+                    <span th:text="'$' + ${#numbers.formatDecimal(factura.total_factu, 0, 'POINT', 0, 'COMMA')}">$0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h2>💳 Información de Pago</h2>
+            <div class="info-linea">
+                <span>Método:</span>
+                <strong th:text="${factura.tipo_met_pago}">Método de pago</strong>
+            </div>
+            <div class="info-linea">
+                <span>Estado:</span>
+                <strong th:text="${factura.estado_pago}">Estado</strong>
+            </div>
+        </div>
+
+        <div class="codigo-qr">
+            <p>* * * * * * * * * * * * * * * *</p>
+            <p th:text="'PEDIDO #' + ${factura.id_pedido_pk}">PEDIDO #0000</p>
+            <p>* * * * * * * * * * * * * * * *</p>
+        </div>
+
+        <div class="footer-ticket">
+            <p><strong>¡Gracias por tu compra!</strong></p>
+            <p>Este documento es una factura válida de venta</p>
+            <p>Resolución DIAN: 18764032154862 - Vigencia: 2024-2026</p>
+            <p>---</p>
+            <p>Síguenos en redes sociales: @lapaellareal</p>
+        </div>
+    </div>
+
+    <button class="btn-imprimir no-imprimir" onclick="window.print()">
+        🖨️ Imprimir Factura
+    </button>
+</body>
+
+</html>

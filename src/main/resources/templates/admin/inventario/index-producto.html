@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Producto - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <!-- ==========================================================
+         🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}" class="active"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+             📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Administrador</p>
+                <p class="cargo-usuario">Admin</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/admin/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario - Gestión Producto
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1>Gestión Producto</h1>
+            </div>
+
+            <div class="formulario">
+                <form th:action="@{/admin/inventario/guardar}" method="POST" class="form" id="formProducto">
+
+                    <!-- Información del producto -->
+                    <div class="grupo-campos">
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombre del Producto</span>
+                                <i class='bx bx-cube'></i>
+                                <input type="text" name="nom_produ" 
+                                       placeholder="Arroz, pollo, aceite..." 
+                                       required>
+                            </label>
+                            <label>
+                                <span class="label-texto">Cantidad Disponible</span>
+                                <i class='bx bx-sort-up'></i>
+                                <input type="number" name="cant_produ" 
+                                       placeholder="Ingrese la cantidad" 
+                                       required min="1">
+                            </label>
+                        </div>
+
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Precio Unitario</span>
+                                <i class='bx bx-money'></i>
+                                <input type="number" name="precio_uni_produ" 
+                                       placeholder="Ingrese el precio" 
+                                       step="0.01" min="0.01" required>
+                            </label>
+                            <label>
+                                <span class="label-texto">Fecha de Vencimiento</span>
+                                <i class='bx bx-calendar'></i>
+                                <input type="date" name="fecha_venci_produ" 
+                                       required>
+                            </label>
+                        </div>
+
+                        <label>
+                            <span class="label-texto">Descripción del Producto</span>
+                            <i class='bx bx-detail'></i>
+                            <input type="text" name="des_produ" 
+                                   placeholder="Descripción breve del producto" 
+                                   maxlength="30" required>
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Estado del Producto</span>
+                            <i class='bx bx-check-circle'></i>
+                            <select name="estado_produ" required>
+                                <option value="">Seleccione estado</option>
+                                <option value="disponible">Disponible</option>
+                                <option value="no disponible">No Disponible</option>
+                                <option value="descontinuado">Descontinuado</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Proveedor</span>
+                            <i class='bx bx-user'></i>
+                            <select name="id_provee_produ_fk" required>
+                                <option value="">Seleccione proveedor</option>
+                                <option th:each="proveedor : ${proveedores}" 
+                                        th:value="${proveedor.id}" 
+                                        th:text="${proveedor.nom_provee}">
+                                    Juan Pérez García
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- ==========================================================
+                         📌 Unidad de Medida
+                    ========================================================== -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-ruler"></i> Unidad de Medida</h3>
+
+                        <div class="campo-con-botones">
+                            <label class="campo-completo">
+                                <span class="label-texto">Seleccione Unidad de Medida</span>
+                                <select name="id_uni_medi_produ_fk" id="select-unidad" required>
+                                    <option value="">Seleccione unidad existente</option>
+                                    <option th:each="unidad : ${unidadesMedida}" 
+                                            th:value="${unidad.id}" 
+                                            th:text="${unidad.nom_uni_medi + ' (' + unidad.tipo_uni_medi + ')'}">
+                                        Kilogramo (peso)
+                                    </option>
+                                </select>
+                            </label>
+                            <div class="botones-accion">
+                                <button type="button" class="btn-editar" onclick="editarUnidad()" title="Editar Unidad">
+                                    <i class='bx bx-edit'></i>
+                                </button>
+                                <button type="button" class="btn-eliminar" onclick="eliminarUnidad()" title="Eliminar Unidad">
+                                    <i class='bx bx-trash'></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <details>
+                            <summary><strong>+ Agregar nueva unidad de medida</strong></summary>
+                            <label>
+                                <span class="label-texto">Nombre de la Unidad</span>
+                                <input type="text" name="nueva_unidad_nombre" 
+                                       placeholder="Bolsas, cajas, paquetes...">
+                            </label>
+                            <label>
+                                <span class="label-texto">Tipo de Unidad</span>
+                                <input type="text" name="nueva_unidad_tipo" 
+                                       placeholder="Peso, volumen, empaque...">
+                            </label>
+                        </details>
+                            <div id="form-nueva-unidad" style="border: 1px solid #ddd; padding: 15px; margin-top: 10px; border-radius: 5px; background-color: #f9f9f9;">
+                                <h4 style="margin-top: 0;"><strong>+ Agregar nueva unidad de medida</strong></h4>
+                                <label>
+                                    <span class="label-texto">Nombre de la Unidad</span>
+                                    <input type="text" id="input-unidad-nombre" 
+                                           placeholder="Bolsas, cajas, paquetes, kg, litros...">
+                                </label>
+                                <label>
+                                    <span class="label-texto">Tipo de Unidad</span>
+                                    <input type="text" id="input-unidad-tipo" 
+                                           placeholder="Peso, volumen, empaque, cantidad...">
+                                </label>
+                                <button type="button" onclick="guardarUnidadMedida()" style="background-color: #28a745; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                                    <i class='bx bx-check'></i> Guardar Unidad
+                                </button>
+                            </div>
+                    </div>
+
+                    <!-- ==========================================================
+                         📌 Categoría del Producto
+                    ========================================================== -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-category"></i> Categoría del Producto</h3>
+
+                        <div class="campo-con-botones">
+                            <label class="campo-completo">
+                                <span class="label-texto">Seleccione Categoría</span>
+                                <select name="id_cate_produ_fk" id="select-categoria" required>
+                                    <option value="">Seleccione categoría existente</option>
+                                    <option th:each="categoria : ${categorias}" 
+                                            th:value="${categoria.id}" 
+                                            th:text="${categoria.nom_cate_produ}">
+                                        Bebidas
+                                    </option>
+                                </select>
+                            </label>
+                            <div class="botones-accion">
+                                <button type="button" class="btn-editar" onclick="editarCategoria()" title="Editar Categoría">
+                                    <i class='bx bx-edit'></i>
+                                </button>
+                                <button type="button" class="btn-eliminar" onclick="eliminarCategoria()" title="Eliminar Categoría">
+                                    <i class='bx bx-trash'></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <details>
+                            <summary><strong>+ Agregar nueva categoría</strong></summary>
+                            <label>
+                                <span class="label-texto">Nombre de la Categoría</span>
+                                <input type="text" name="nueva_categoria_nombre" 
+                                       placeholder="Bebidas, carnes, condimentos...">
+                            </label>
+                            <label>
+                                <span class="label-texto">Descripción</span>
+                                <input type="text" name="nueva_categoria_descripcion" 
+                                       placeholder="Descripción breve de la categoría" 
+                                       maxlength="30">
+                            </label>
+                        </details>
+
+                        <div id="form-nueva-categoria" style="border: 1px solid #ddd; padding: 15px; margin-top: 10px; border-radius: 5px; background-color: #f9f9f9;">
+                            <h4 style="margin-top: 0;"><strong>+ Agregar nueva categoría</strong></h4>
+                            <label>
+                                <span class="label-texto">Nombre de la Categoría</span>
+                                <input type="text" id="input-categoria-nombre" 
+                                       placeholder="Bebidas, carnes, condimentos..." maxlength="12">
+                            </label>
+                            <label>
+                                <span class="label-texto">Descripción</span>
+                                <input type="text" id="input-categoria-descripcion" 
+                                       placeholder="Descripción breve de la categoría" maxlength="30">
+                            </label>
+                            <button type="button" onclick="guardarCategoriaProducto()" style="background-color: #28a745; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                                <i class='bx bx-check'></i> Guardar Categoría
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================================
+                        📌 Botones
+                    ========================================================== -->
+                    <div class="separador-botones">
+                        <div class="button">
+                            <button type="button" onclick="confirmarCrearProducto()">
+                                <i class='bx bx-plus'></i>
+                                Agregar Producto
+                            </button>
+                            <button type="button" th:onclick="'location.href=\'' + @{/admin/inventario/lista} + '\''">
+                                <i class='bx bx-search'></i> Ver Productos
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script para mostrar SweetAlert con mensajes flash -->
+    <script>
+        const mensaje = /*[[${mensaje}]]*/ null;
+        const error = /*[[${error}]]*/ null;
+
+        if (mensaje && typeof mensaje === 'string' && mensaje.trim() !== '') {
+            Swal.fire({
+                title: "¡Éxito!",
+                text: mensaje,
+                icon: "success",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#28a745"
+            });
+        }
+
+        if (error && typeof error === 'string' && error.trim() !== '') {
+            Swal.fire({
+                title: "Error",
+                text: error,
+                icon: "error",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#dc3545"
+            });
+        }
+    </script>
+
+        <script>
+            // ==================== GUARDAR UNIDAD DE MEDIDA (AJAX) ====================
+            function guardarUnidadMedida() {
+                const nombre = document.getElementById('input-unidad-nombre').value.trim();
+                const tipo = document.getElementById('input-unidad-tipo').value.trim();
+
+                if (!nombre || !tipo) {
+                    Swal.fire('Advertencia', 'Por favor completa todos los campos', 'warning');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('nombre', nombre);
+                formData.append('tipo', tipo);
+
+                fetch('/admin/inventario/guardar-unidad', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.id) {
+                        // Agregar opción al select
+                        const select = document.getElementById('select-unidad');
+                        const option = document.createElement('option');
+                        option.value = data.id;
+                        option.textContent = data.nom_uni_medi + ' (' + data.tipo_uni_medi + ')';
+                        select.appendChild(option);
+                        select.value = data.id;
+
+                        // Limpiar inputs
+                        document.getElementById('input-unidad-nombre').value = '';
+                        document.getElementById('input-unidad-tipo').value = '';
+
+                        Swal.fire('Éxito', 'Unidad de medida guardada correctamente', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire('Error', 'No se pudo guardar la unidad', 'error');
+                });
+            }
+
+            // ==================== GUARDAR CATEGORÍA PRODUCTO (AJAX) ====================
+            function guardarCategoriaProducto() {
+                const nombre = document.getElementById('input-categoria-nombre').value.trim();
+                const descripcion = document.getElementById('input-categoria-descripcion').value.trim();
+
+                if (!nombre) {
+                    Swal.fire('Advertencia', 'Por favor ingresa el nombre de la categoría', 'warning');
+                    return;
+                }
+                if (nombre.length > 12) {
+                    Swal.fire('Advertencia', 'El nombre no puede exceder 12 caracteres', 'warning');
+                    return;
+                }
+                if (descripcion.length > 30) {
+                    Swal.fire('Advertencia', 'La descripción no puede exceder 30 caracteres', 'warning');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('nombre', nombre);
+                formData.append('descripcion', descripcion);
+
+                fetch('/admin/inventario/guardar-categoria', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) return response.text().then(t => { throw new Error(t || 'Error en servidor'); });
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.id) {
+                        // Agregar opción al select
+                        const select = document.getElementById('select-categoria');
+                        const option = document.createElement('option');
+                        option.value = data.id;
+                        option.textContent = data.nom_cate_produ;
+                        select.appendChild(option);
+                        select.value = data.id;
+
+                        // Limpiar inputs
+                        document.getElementById('input-categoria-nombre').value = '';
+                        document.getElementById('input-categoria-descripcion').value = '';
+
+                        Swal.fire('Éxito', 'Categoría guardada correctamente', 'success');
+                    } else {
+                        Swal.fire('Error', 'Respuesta inesperada del servidor', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire('Error', 'No se pudo guardar la categoría: ' + (error.message || ''), 'error');
+                });
+            }
+
+            // ==================== ELIMINAR UNIDAD (AJAX con confirmación) ====================
+            function eliminarUnidad() {
+                const select = document.getElementById('select-unidad');
+                const id = select.value;
+                if (!id) { Swal.fire('Atención', 'Selecciona primero una unidad', 'warning'); return; }
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: 'Esta acción eliminará la unidad seleccionada.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        fetch('/admin/inventario/eliminar-unidad', { method: 'POST', body: formData })
+                        .then(r => {
+                            if (!r.ok) return r.text().then(t => { throw new Error(t || 'Error al eliminar'); });
+                            return r.text();
+                        })
+                        .then(() => {
+                            // quitar opción del select
+                            const option = select.querySelector('option[value="' + id + '"]');
+                            if (option) option.remove();
+                            Swal.fire('Eliminado', 'Unidad eliminada correctamente', 'success');
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            Swal.fire('Error', 'No se pudo eliminar la unidad: ' + (err.message || ''), 'error');
+                        });
+                    }
+                });
+            }
+
+            // ==================== ELIMINAR CATEGORÍA (AJAX con confirmación) ====================
+            function eliminarCategoria() {
+                const select = document.getElementById('select-categoria');
+                const id = select.value;
+                if (!id) { Swal.fire('Atención', 'Selecciona primero una categoría', 'warning'); return; }
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: 'Esta acción eliminará la categoría seleccionada.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        fetch('/admin/inventario/eliminar-categoria', { method: 'POST', body: formData })
+                        .then(r => {
+                            if (!r.ok) return r.text().then(t => { throw new Error(t || 'Error al eliminar'); });
+                            return r.text();
+                        })
+                        .then(() => {
+                            const option = select.querySelector('option[value="' + id + '"]');
+                            if (option) option.remove();
+                            Swal.fire('Eliminado', 'Categoría eliminada correctamente', 'success');
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            Swal.fire('Error', 'No se pudo eliminar la categoría: ' + (err.message || ''), 'error');
+                        });
+                    }
+                });
+            }
+
+            // ==================== CONFIRMAR CREAR PRODUCTO (con debug) ====================
+            function confirmarCrearProducto() {
+                const form = document.getElementById('formProducto');
+
+                // Recolectar datos para debug en consola
+                const fd = new FormData(form);
+                const entries = {};
+                for (const pair of fd.entries()) {
+                    entries[pair[0]] = pair[1];
+                }
+                console.log('DEBUG - Datos del formulario antes de enviar:', entries);
+
+                // Validación rápida del lado cliente para campos clave
+                if (!entries['nom_produ'] || !entries['id_provee_produ_fk'] || !entries['id_uni_medi_produ_fk'] || !entries['id_cate_produ_fk']) {
+                    Swal.fire({
+                        title: 'Faltan campos',
+                        text: 'Por favor completa Nombre, Proveedor, Unidad y Categoría antes de guardar.',
+                        icon: 'warning'
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: '¿Estás seguro de crear este producto?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Guardar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#28a745',
+                    cancelButtonColor: '#dc3545'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        // Enviar el formulario de manera estándar para que Spring bindee los campos
+                        form.submit();
+                    }
+                });
+            }
+        </script>
+</body>
+
+</html>

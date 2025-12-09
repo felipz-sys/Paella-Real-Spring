@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Producto - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <!-- Barra Lateral -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}" class="active"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Perfil -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/admin.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Administrador</p>
+                <p class="cargo-usuario">Admin</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/admin/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1><i class='bx bx-pencil'></i> Editar Producto</h1>
+            </div>
+
+            <div class="formulario">
+                <form th:action="@{/admin/inventario/actualizar}" method="POST" class="form" id="formProductoEditar">
+                    <!-- ID oculto para actualizar -->
+                    <input type="hidden" name="id" th:value="${producto.id}">
+
+                    <!-- Información del producto -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-package"></i> Información del Producto</h3>
+
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombre del Producto</span>
+                                <i class='bx bx-cube'></i>
+                                <input type="text" name="nom_produ" 
+                                       th:value="${producto.nom_produ}"
+                                       placeholder="Arroz, pollo, aceite..." 
+                                       required>
+                            </label>
+                            <label>
+                                <span class="label-texto">Cantidad Disponible</span>
+                                <i class='bx bx-sort-up'></i>
+                                <input type="number" name="cant_produ" 
+                                       th:value="${producto.cant_produ}"
+                                       placeholder="Ingrese la cantidad" 
+                                       required min="1">
+                            </label>
+                        </div>
+
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Precio Unitario</span>
+                                <i class='bx bx-money'></i>
+                                <input type="number" name="precio_uni_produ" 
+                                       th:value="${producto.precio_uni_produ}"
+                                       placeholder="Ingrese el precio" 
+                                       step="0.01" min="0.01" required>
+                            </label>
+                            <label>
+                                <span class="label-texto">Fecha de Vencimiento</span>
+                                <i class='bx bx-calendar'></i>
+                                <input type="date" name="fecha_venci_produ" 
+                                       th:value="${producto.fecha_venci_produ}"
+                                       required>
+                            </label>
+                        </div>
+
+                        <label>
+                            <span class="label-texto">Descripción del Producto</span>
+                            <i class='bx bx-detail'></i>
+                            <input type="text" name="des_produ" 
+                                   th:value="${producto.des_produ}"
+                                   placeholder="Descripción breve del producto" 
+                                   maxlength="30" required>
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Estado del Producto</span>
+                            <i class='bx bx-check-circle'></i>
+                            <select name="estado_produ" required>
+                                <option value="">Seleccione estado</option>
+                                <option value="disponible" th:selected="${producto.estado_produ == 'disponible'}">Disponible</option>
+                                <option value="no disponible" th:selected="${producto.estado_produ == 'no disponible'}">No Disponible</option>
+                                <option value="descontinuado" th:selected="${producto.estado_produ == 'descontinuado'}">Descontinuado</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Proveedor</span>
+                            <i class='bx bx-user'></i>
+                            <select name="id_provee_produ_fk" required>
+                                <option value="">Seleccione proveedor</option>
+                                <option th:each="proveedor : ${proveedores}" 
+                                        th:value="${proveedor.id}"
+                                        th:selected="${producto.proveedor.id == proveedor.id}"
+                                        th:text="${proveedor.nom_provee}">
+                                    Juan Pérez García
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- Unidad de Medida -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-ruler"></i> Unidad de Medida</h3>
+
+                        <label class="campo-completo">
+                            <span class="label-texto">Seleccione Unidad de Medida</span>
+                            <select name="id_uni_medi_produ_fk" id="select-unidad" required>
+                                <option value="">Seleccione unidad existente</option>
+                                <option th:each="unidad : ${unidadesMedida}" 
+                                        th:value="${unidad.id}"
+                                        th:selected="${producto.unidadMedida.id == unidad.id}"
+                                        th:text="${unidad.nom_uni_medi + ' (' + unidad.tipo_uni_medi + ')'}">
+                                    Kilogramo (peso)
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- Categoría de Producto -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-category"></i> Categoría del Producto</h3>
+
+                        <label class="campo-completo">
+                            <span class="label-texto">Seleccione Categoría</span>
+                            <select name="id_cate_produ_fk" id="select-categoria" required>
+                                <option value="">Seleccione categoría existente</option>
+                                <option th:each="categoria : ${categorias}" 
+                                        th:value="${categoria.id}"
+                                        th:selected="${producto.categoria.id == categoria.id}"
+                                        th:text="${categoria.nom_cate_produ}">
+                                    Granos
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="grupo-campos">
+                        <div class="separador-botones">
+                            <div class="button">
+                                <button type="button" onclick="confirmarActualizacion()">
+                                    <i class='bx bx-save'></i>
+                                    Guardar Cambios
+                                </button>
+                                <button type="button" th:onclick="'location.href=\'' + @{/admin/inventario/lista} + '\''">
+                                    <i class='bx bx-arrow-back'></i> Volver a Tabla
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script para mostrar SweetAlert con mensajes flash -->
+    <script>
+        const mensaje = /*[[${mensaje}]]*/ null;
+        const error = /*[[${error}]]*/ null;
+
+        if (mensaje && typeof mensaje === 'string' && mensaje.trim() !== '') {
+            Swal.fire({
+                title: "¡Éxito!",
+                text: mensaje,
+                icon: "success",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#28a745"
+            });
+        }
+
+        if (error && typeof error === 'string' && error.trim() !== '') {
+            Swal.fire({
+                title: "Error",
+                text: error,
+                icon: "error",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#dc3545"
+            });
+        }
+
+        // Confirmar actualización
+        function confirmarActualizacion() {
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: '¿Deseas actualizar este producto?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Guardar',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#dc3545'
+            }).then(result => {
+                if (result.isConfirmed) {
+                    document.getElementById('formProductoEditar').submit();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

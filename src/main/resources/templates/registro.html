@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Registro - La Paella Real</title>
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Pacifico&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" th:href="@{/css/login.css}" />
+    <link rel="stylesheet" th:href="@{/css/login.css}" />
 </head>
+
 <body>
     <div class="registro-container">
         <!-- Sección de imagen -->
@@ -19,14 +21,18 @@
             </div>
         </div>
 
-        <!-- Sección del formulario -->
+        <!-- ==========================================================
+            📌 Secciones - Formulario
+        ========================================================== -->
         <div class="formulario-section">
             <div class="header-form">
                 <h2>Crea tu Cuenta</h2>
                 <p>Completa todos los campos para registrarte</p>
             </div>
 
-            <!-- Barra de progreso -->
+            <!-- ===============================
+                📁 Barra Progreso
+            =================================-->
             <div class="progress-bar">
                 <div class="step active">
                     <div class="step-circle">
@@ -48,124 +54,140 @@
                 </div>
             </div>
 
-            <form id="formulario-registro" method="POST">
-                <!-- Credenciales de acceso -->
-                <div class="grupo-campos">
+            <form id="formulario-registro" method="POST" th:action="@{/registro}" th:object="${registroDto}">
+            <div th:if="${error}" class="alert alert-danger" role="alert" style="color: red; margin-bottom: 15px;">
+                <p th:text="${error}"></p>
+            </div>
+            <div th:if="${exito}" class="alert alert-success" role="alert" style="color: green; margin-bottom: 15px;">
+                <p th:text="${exito}"></p>
+            </div>
+                <!-- ==========================================================
+                    📌 Credenciales de Acceso
+                ========================================================== -->
+            <div class="grupo-campos">
                     <div class="grupo-titulo">
-                        <i class='bx bxs-lock-alt'></i>
-                        Credenciales de Acceso
+                        <i class='bx bxs-lock-alt'></i> Credenciales de Acceso
                     </div>
-                    
+
                     <label>
-                        <span class="label-texto">Correo electrónico</span>
+                        <span class="label-texto">Correo electrónico (Usuario de Login)</span>
                         <i class='bx bx-envelope'></i>
-                        <input type="email" name="email" 
-                               placeholder="ejemplo@correo.com" 
-                               required 
-                               title="Ingrese un correo válido">
+                        <input type="email" th:field="*{email}"
+                                placeholder="ejemplo@correo.com"
+                                required
+                                title="Ingrese un correo válido">
                     </label>
 
                     <div class="fila-campos">
                         <label>
                             <span class="label-texto">Contraseña</span>
                             <i class='bx bx-lock'></i>
-                            <input type="password" 
-                                   name="password" 
-                                   placeholder="Mínimo 8 caracteres" 
-                                   required 
-                                   minlength="8"
-                                   title="Mínimo 8 caracteres">
+                            <div class="password-field" style="position:relative; display:flex; align-items:center;">
+                                <input id="registro-password" type="password"
+                                        th:field="*{password}"
+                                        placeholder="Mínimo 8 caracteres"
+                                        required
+                                        minlength="8"
+                                        title="Mínimo 8 caracteres"
+                                        style="flex:1; padding-right:40px;">
+                                <i id="toggle-password-registro" class='bx bx-hide' title="Mostrar contraseña" style="cursor:pointer; position:absolute; right:10px; top:50%; transform:translateY(-50%);"></i>
+                            </div>
                         </label>
                         <label>
                             <span class="label-texto">Confirmar Contraseña</span>
                             <i class='bx bx-lock-alt'></i>
-                            <input type="password" 
-                                   name="password_confirmation" 
-                                   placeholder="Repite tu contraseña" 
-                                   required 
-                                   minlength="8"
-                                   title="Debe coincidir con la contraseña">
+                            <div class="password-field" style="position:relative; display:flex; align-items:center;">
+                                <input id="registro-password-confirm" type="password"
+                                        th:field="*{password_confirmation}"
+                                        placeholder="Repite tu contraseña"
+                                        required
+                                        minlength="8"
+                                        title="Debe coincidir con la contraseña"
+                                        style="flex:1; padding-right:40px;">
+                                <i id="toggle-password-registro-confirm" class='bx bx-hide' title="Mostrar contraseña" style="cursor:pointer; position:absolute; right:10px; top:50%; transform:translateY(-50%);"></i>
+                            </div>
                         </label>
                     </div>
                 </div>
 
-                <!-- Información personal -->
+                <!-- ==========================================================
+                    📌 Información Personal
+                ========================================================== -->
                 <div class="grupo-campos">
-                    <div class="grupo-titulo">
-                        <i class='bx bxs-user-detail'></i>
-                        Información Personal
-                    </div>
-                    
-                    <div class="fila-campos">
-                        <label>
-                            <span class="label-texto">Nombres</span>
-                            <i class='bx bx-user'></i>
-                            <input type="text" name="nom_clien" 
-                                   placeholder="Tu nombre" 
-                                   required 
-                                   pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
-                                   title="Solo letras y espacios">
-                        </label>
-                        <label>
-                            <span class="label-texto">Apellidos</span>
-                            <i class='bx bx-id-card'></i>
-                            <input type="text" name="apellido_clien" 
-                                   placeholder="Tus apellidos" 
-                                   required 
-                                   pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
-                                   title="Solo letras y espacios">
-                        </label>
-                    </div>
-                    
-                    <label>
-                        <span class="label-texto">Fecha de Nacimiento</span>
-                        <i class='bx bxs-calendar'></i>
-                        <input type="date" 
-                               id="fecha-nacimiento"
-                               name="fecha_naci_cliente"
-                               required 
-                               title="Seleccione una fecha válida">
-                    </label>
-                    <p id="mensaje" class="mensaje-edad"></p>
-                </div>
+                        <div class="grupo-titulo">
+                            <i class='bx bxs-user-detail'></i> Información Personal
+                        </div>
 
-                <!-- Información de contacto -->
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombres</span>
+                                <i class='bx bx-user'></i>
+                                <input type="text" th:field="*{nom_clien}"
+                                        placeholder="Tu nombre"
+                                        required
+                                        pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                                        title="Solo letras y espacios">
+                            </label>
+                            <label>
+                                <span class="label-texto">Apellidos</span>
+                                <i class='bx bx-id-card'></i>
+                                <input type="text" th:field="*{apellido_clien}"
+                                        placeholder="Tus apellidos"
+                                        required
+                                        pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+                                        title="Solo letras y espacios">
+                            </label>
+                        </div>
+
+                        <label>
+                            <span class="label-texto">Fecha de Nacimiento</span>
+                            <i class='bx bxs-calendar'></i>
+                            <input type="date"
+                                    id="fecha-nacimiento"
+                                    th:field="*{fecha_naci_cliente}"
+                                    required
+                                    title="Seleccione una fecha válida">
+                        </label>
+                        <p id="mensaje" class="mensaje-edad"></p>
+                    </div>
+
+                <!-- ==========================================================
+                    📌 Información de Contacto
+                ========================================================== -->
                 <div class="grupo-campos">
                     <div class="grupo-titulo">
-                        <i class='bx bxs-contact'></i>
-                        Información de Contacto
+                        <i class='bx bxs-contact'></i> Información de Contacto
                     </div>
-                    
+
                     <label>
                         <span class="label-texto">Número de teléfono</span>
                         <i class='bx bx-phone'></i>
-                        <input type="tel" name="tel_cliente" 
-                               placeholder="3001234567" 
-                               required 
-                               pattern="3[0-9]{9}" 
-                               title="Ingrese un número celular válido (10 dígitos)">
+                        <input type="tel" th:field="*{tel_cliente}"
+                                placeholder="3001234567"
+                                required
+                                pattern="3[0-9]{9}"
+                                title="Ingrese un número celular válido (10 dígitos)">
                     </label>
-                    
+
                     <label>
                         <span class="label-texto">Correo de contacto</span>
                         <i class='bx bx-envelope'></i>
-                        <input type="email" name="correo_clien" 
-                               placeholder="tu.correo@ejemplo.com" 
-                               required 
-                               title="Correo electrónico válido">
+                        <input type="email" th:field="*{correo_clien}"
+                                placeholder="tu.correo@ejemplo.com"
+                                required
+                                title="Correo electrónico válido">
                     </label>
-                    
+
                     <label>
                         <span class="label-texto">Dirección completa</span>
                         <i class='bx bx-map'></i>
-                        <input type="text" name="direc_clien" 
-                               placeholder="Calle, número, ciudad, código postal" 
-                               required 
-                               maxlength="100" 
-                               title="Máximo 100 caracteres">
+                        <input type="text" th:field="*{direc_clien}"
+                                placeholder="Calle, número, ciudad, código postal"
+                                required
+                                maxlength="100"
+                                title="Máximo 100 caracteres">
                     </label>
                 </div>
-
                 <!-- Botones -->
                 <div class="botones-accion">
                     <button type="submit" class="btn btn-primario">
@@ -176,15 +198,36 @@
             </form>
 
             <p class="extra">
-                ¿Ya tienes cuenta? 
+                ¿Ya tienes cuenta?
                 <a th:href="@{/login}">
-                    <i class='bx bx-log-in'></i>
-                    Inicia sesión aquí
+                    <i class='bx bx-log-in'></i> Inicia sesión aquí
                 </a>
             </p>
         </div>
     </div>
 
     <script th:src="@{/js/registro.js}"></script>
+    <script>
+        // Toggle password visibility (registro)
+        (function(){
+            const toggleReg = document.getElementById('toggle-password-registro');
+            const regPass = document.getElementById('registro-password');
+            if (toggleReg && regPass) {
+                toggleReg.addEventListener('click', () => {
+                    if (regPass.type === 'password') { regPass.type = 'text'; toggleReg.classList.replace('bx-hide','bx-show'); toggleReg.title='Ocultar contraseña'; }
+                    else { regPass.type = 'password'; toggleReg.classList.replace('bx-show','bx-hide'); toggleReg.title='Mostrar contraseña'; }
+                });
+            }
+            const toggleRegConf = document.getElementById('toggle-password-registro-confirm');
+            const regPassConf = document.getElementById('registro-password-confirm');
+            if (toggleRegConf && regPassConf) {
+                toggleRegConf.addEventListener('click', () => {
+                    if (regPassConf.type === 'password') { regPassConf.type = 'text'; toggleRegConf.classList.replace('bx-hide','bx-show'); toggleRegConf.title='Ocultar contraseña'; }
+                    else { regPassConf.type = 'password'; toggleRegConf.classList.replace('bx-show','bx-hide'); toggleRegConf.title='Mostrar contraseña'; }
+                });
+            }
+        })();
+    </script>
 </body>
+
 </html>

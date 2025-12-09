@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Proveedores - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/pedido-tabla.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <!-- ==========================================================
+     🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/admin/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/admin/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/admin/inventario}" class="active"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/admin/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/admin/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/admin/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Contenido Principal - Proveedores
+        ========================================================== -->
+        <div class="contenido-principal">
+            <div class="seccion-superior">
+                <div class="encabezado">
+                    <h1><i class='bx bx-store'></i> Gestión de Proveedores</h1>
+                    <a th:href="@{/admin/inventario/proveedor/nuevo}" class="btn-agregar" style="display: inline-block; padding: 10px 20px; background-color: #28a745; color: white; border-radius: 5px; text-decoration: none; margin-left: 20px;">
+                        <i class='bx bx-plus'></i> Crear Proveedor
+                    </a>
+                </div>
+
+                <!-- Barra de búsqueda y filtros -->
+                <div class="barra-busqueda">
+                    <div class="busqueda-container">
+                        <input type="text" id="buscar-proveedor" placeholder="Buscar por nombre, correo o teléfono...">
+                        <i class='bx bx-search'></i>
+                    </div>
+                    <div class="filtros-rapidos">
+                        <button class="btn-filtro active">
+                            <i class='bx bx-list-ul'></i> Todos
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-check-circle'></i> Activos
+                        </button>
+                        <button class="btn-filtro">
+                            <i class='bx bx-x-circle'></i> Inactivos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mensaje si no hay proveedores -->
+                <div th:if="${proveedores == null or proveedores.isEmpty()}" class="no-data-message">
+                    <i class='bx bx-store'></i>
+                    <p>No hay proveedores registrados</p>
+                    <a th:href="@{/admin/inventario/proveedor/nuevo}" class="btn-agregar">
+                        <i class='bx bx-plus'></i> Registrar Primer Proveedor
+                    </a>
+                </div>
+
+                <!-- Grid de Tarjetas de Proveedores -->
+                <div class="cards-container">
+                    <!-- Iteración de proveedores -->
+                    <div th:each="proveedor : ${proveedores}" class="card" th:attr="data-estado=${proveedor.estado_provee}">
+                        <div class="card-header">
+                            <h3 th:text="${proveedor.nom_provee + (proveedor.apellido_provee != null ? ' ' + proveedor.apellido_provee : '')}">
+                                Juan Pérez García
+                            </h3>
+                            <span class="card-id" th:text="'ID: PROV-' + ${proveedor.id}">ID: PROV-001</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <div class="info-item">
+                                    <div class="info-icon telefono">
+                                        <i class='bx bx-phone'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Teléfono</p>
+                                        <p class="info-value" th:text="${proveedor.tel_provee}">3001234567</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon correo">
+                                        <i class='bx bx-envelope'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Correo</p>
+                                        <p class="info-value" th:text="${proveedor.correo_provee}">juan.perez@proveedores.com</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon direccion">
+                                        <i class='bx bx-map'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Dirección</p>
+                                        <p class="info-value" th:text="${proveedor.direc_provee}">Calle 45 #23-11, Bogotá</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon fecha">
+                                        <i class='bx bx-calendar'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Fecha de Nacimiento</p>
+                                        <p class="info-value" th:text="${proveedor.fecha_naci_provee}">15 Mar 1980</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon estado">
+                                        <i class='bx bx-user-check'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Estado</p>
+                                        <span th:class="${proveedor.estado_provee == 'activo' ? 
+                                                        'estado-badge estado-activo' : 
+                                                        'estado-badge estado-inactivo'}" th:text="${proveedor.estado_provee == 'activo' ? 'Activo' : 'Inactivo'}">
+                                            Activo
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="acciones">
+                            <a th:href="@{/admin/inventario/proveedor/editar/{id}(id=${proveedor.id})}" class="editar">
+                                <i class='bx bx-edit'></i> Editar
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Script para mostrar SweetAlert con mensaje de éxito y manejo de filtros -->
+    <script>
+        // Detectar si existe el atributo de mensaje
+        const mensaje = /*[[${mensaje}]]*/ null;
+        const error = /*[[${error}]]*/ null;
+
+        if (mensaje && typeof mensaje === 'string' && mensaje.trim() !== '') {
+            Swal.fire({
+                title: "¡Éxito!",
+                text: mensaje,
+                icon: "success",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#28a745"
+            });
+        }
+
+        if (error && typeof error === 'string' && error.trim() !== '') {
+            Swal.fire({
+                title: "Error",
+                text: error,
+                icon: "error",
+                confirmButtonText: "Aceptar",
+                confirmButtonColor: "#dc3545"
+            });
+        }
+
+        // ==================== FILTROS Y BÚSQUEDA (PROVEEDORES) ====================
+        const buscarProveedor = document.getElementById('buscar-proveedor');
+        const barraBusqueda = document.querySelector('.barra-busqueda');
+        const filtrosBtns = barraBusqueda ? barraBusqueda.querySelectorAll('.btn-filtro') : document.querySelectorAll('.btn-filtro');
+        const contenedorCards = document.querySelector('.cards-container');
+        const tarjetas = contenedorCards ? contenedorCards.querySelectorAll('.card') : [];
+
+        let estadoFiltro = 'todos';
+
+        function aplicarFiltrosProveedores() {
+            const texto = (buscarProveedor ? buscarProveedor.value : '').toLowerCase().trim();
+            let visibles = 0;
+
+            tarjetas.forEach(tarjeta => {
+                const nombre = (tarjeta.querySelector('h3')?.textContent || '').toLowerCase();
+
+                // Extraer correo y teléfono recorriendo info-item
+                let correo = '';
+                let telefono = '';
+                tarjeta.querySelectorAll('.info-item').forEach(item => {
+                    const icon = item.querySelector('.info-icon');
+                    const valor = (item.querySelector('.info-value')?.textContent || '').toLowerCase();
+                    if (icon && icon.classList.contains('correo')) correo = valor;
+                    if (icon && icon.classList.contains('telefono')) telefono = valor;
+                });
+
+                // Obtener estado desde el badge (más fiable para mostrar)
+                const badge = tarjeta.querySelector('.estado-badge');
+                const estadoText = badge ? badge.textContent.toLowerCase().trim() : (tarjeta.dataset.estado || '').toLowerCase();
+
+                const coincideBusqueda = nombre.includes(texto) || correo.includes(texto) || telefono.includes(texto);
+
+                let coincideEstado = false;
+                if (estadoFiltro === 'todos') coincideEstado = true;
+                else if (estadoFiltro === 'activos') coincideEstado = estadoText === 'activo';
+                else if (estadoFiltro === 'inactivos') coincideEstado = estadoText === 'inactivo';
+
+                if (coincideBusqueda && coincideEstado) {
+                    tarjeta.style.display = 'block';
+                    visibles++;
+                } else {
+                    tarjeta.style.display = 'none';
+                }
+            });
+
+            // Mostrar mensaje si no hay resultados
+            if (contenedorCards) {
+                let noData = contenedorCards.querySelector('.no-data-message-internal');
+                if (visibles === 0) {
+                    if (!noData) {
+                        noData = document.createElement('div');
+                        noData.className = 'no-data-message-internal';
+                        noData.innerHTML = "<i class='bx bx-user-x'></i><p>No hay proveedores que coincidan con tu búsqueda</p>";
+                        contenedorCards.appendChild(noData);
+                    }
+                } else if (noData) {
+                    noData.remove();
+                }
+            }
+        }
+
+        // Listeners
+        if (buscarProveedor) buscarProveedor.addEventListener('input', aplicarFiltrosProveedores);
+
+        filtrosBtns.forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                filtrosBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (idx === 0) estadoFiltro = 'todos';
+                else if (idx === 1) estadoFiltro = 'activos';
+                else if (idx === 2) estadoFiltro = 'inactivos';
+                aplicarFiltrosProveedores();
+            });
+        });
+
+        // Aplicar filtros inicialmente
+        window.addEventListener('DOMContentLoaded', aplicarFiltrosProveedores);
+    </script>
+</body>
+
+</html>

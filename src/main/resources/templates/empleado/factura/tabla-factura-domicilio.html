@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facturas Domicilios - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/pedido-tabla.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+        🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/empleado/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/empleado/personas}"><i class="bx bx-user"></i><span>Usuarios</span></a></li>
+                <li><a th:href="@{/empleado/inventario}"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/empleado/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/empleado/factura}" class="active"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/empleado/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Contenido Principal - Facturas Domicilios
+        ========================================================== -->
+        <div class="contenido-principal">
+            <div class="seccion-superior">
+                <div class="encabezado">
+                    <h1><i class='bx bx-package'></i> Facturas Domicilios</h1>
+                </div>
+
+                <!-- Mensaje de éxito -->
+                <div th:if="${mensaje}" class="alert alert-success">
+                    <i class='bx bx-check-circle'></i>
+                    <span th:text="${mensaje}"></span>
+                </div>
+
+                <!-- Barra de búsqueda y filtros -->
+                <div class="barra-busqueda">
+                    <div class="busqueda-container">
+                        <input type="text" placeholder="Buscar por cliente, factura o pedido...">
+                        <i class='bx bx-search'></i>
+                    </div>
+                </div>
+
+                <!-- Mensaje si no hay facturas -->
+                <div th:if="${facturas == null or facturas.isEmpty()}" class="no-data-message">
+                    <i class='bx bx-file'></i>
+                    <p>No hay facturas de domicilios registradas</p>
+                </div>
+
+                <!-- Grid de Tarjetas de Facturas -->
+                <div class="cards-container">
+                    <!-- Iteración de facturas -->
+                    <div th:each="factura : ${facturas}" class="card">
+                        <div class="card-header">
+                            <h3 th:text="${factura.pedido.cliente.nom_clien + ' ' + factura.pedido.cliente.apellido_clien}">
+                                Juan Pérez García
+                            </h3>
+                            <span class="card-id" th:text="'#FAC-' + ${factura.id} + ' | Pedido: #PED-' + ${factura.pedido.id}">
+                                #FAC-001 | Pedido: #PED-001
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <div class="info-item">
+                                    <div class="info-icon fecha">
+                                        <i class='bx bx-calendar'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Fecha de Factura</p>
+                                        <p class="info-value" th:text="${factura.fecha_factu}">19 Nov 2025</p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon hora">
+                                        <i class='bx bx-time'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Hora</p>
+                                        <p class="info-value" th:text="${factura.hora_factu}">13:47</p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon tipo">
+                                        <i class='bx bx-package'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Tipo de Pedido</p>
+                                        <p class="info-value" th:text="${factura.pedido.tipo_pedido}">Domicilio</p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon correo">
+                                        <i class='bx bx-credit-card'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Método de Pago</p>
+                                        <p class="info-value" th:text="${factura.metodo_pago_factu}">Nequi</p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon estado">
+                                        <i class='bx bx-info-circle'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Estado del Pago</p>
+                                        <span th:class="${factura.estado_pago_factu == 'completado' ? 
+                                                        'estado-badge estado-aprobado' : 
+                                                        'estado-badge estado-pendiente'}" th:text="${factura.estado_pago_factu == 'completado' ? 'Completado' : 
+                                                        factura.estado_pago_factu == 'pendiente' ? 'Pendiente' : 
+                                                        'Cancelado'}">
+                                            Completado
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon telefono">
+                                        <i class='bx bx-dollar-circle'></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <p class="info-label">Total Factura</p>
+                                        <p class="info-value" style="color: #27ae60; font-weight: 700; font-size: 1.1rem;" th:text="'$' + ${#numbers.formatDecimal(factura.total_factu, 1, 'COMMA', 0, 'POINT')}">
+                                            $117.000
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="acciones">
+                            <a th:href="@{/empleado/factura/detalle/{id}(id=${factura.id})}" class="ver">
+                                <i class='bx bx-show'></i> Ver Detalle
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+</body>
+
+</html>

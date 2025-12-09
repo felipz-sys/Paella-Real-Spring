@@ -11,6 +11,8 @@ target/
 .project
 .settings
 .springBeans
+## Common additions
+.DS_Store
 .sts4-cache
 
 ### IntelliJ IDEA ###

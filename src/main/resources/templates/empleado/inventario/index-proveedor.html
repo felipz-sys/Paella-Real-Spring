@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Proveedor - La Paella Real</title>
+    <link rel="stylesheet" th:href="@{/css/style-formularios.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ==========================================================
+        🔍 Barra de Navegación
+    ========================================================== -->
+    <aside class="barra-lateral">
+        <nav class="sidebar-izquierda">
+            <div class="logo">
+                <img th:src="@{/img/logo.png}" alt="Logo de La Paella Real">
+            </div>
+            <ul class="menu-principal">
+                <li><a th:href="@{/empleado/dashboard}"><i class="bx bx-home"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/empleado/inventario}" class="active"><i class="bx bx-package"></i><span>Inventario</span></a></li>
+                <li><a th:href="@{/empleado/pedido}"><i class="bx bx-receipt"></i><span>Pedidos</span></a></li>
+                <li><a th:href="@{/empleado/factura}"><i class="bx bx-file"></i><span>Historial Ventas</span></a></li>
+                <li><a th:href="@{/empleado/ajustes}"><i class="bx bx-cog"></i><span>Ajustes</span></a></li>
+
+                <li>
+                    <a th:href="@{/inicio}" class="btn-logout">
+                        <i class="bx bx-log-out"></i>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================================
+            📌 Barra de Perfil
+        ========================================================== -->
+        <section class="sidebar-derecha">
+            <div class="perfil-usuario">
+                <div class="avatar-container">
+                    <img th:src="@{/img/empleado.jpg}" alt="usuario" class="foto-usuario">
+                    <div class="status-indicator"></div>
+                </div>
+                <p class="nombre-usuario">Tommy</p>
+                <p class="cargo-usuario">empleado</p>
+                <button class="btn-editar-perfil" th:onclick="'location.href=\'' + @{/empleado/perfil} + '\''">
+                    <i class='bx bx-edit-alt'></i>
+                    <span>Editar perfil</span>
+                </button>
+            </div>
+
+            <div class="notificaciones">
+                <div class="notif-header">
+                    <h4><i class='bx bx-bell'></i> Notificaciones</h4>
+                    <span class="badge">3</span>
+                </div>
+                <ul class="lista-notificaciones">
+                    <li class="notif-item nuevo">
+                        <div class="notif-icon pedido">
+                            <i class='bx bx-shopping-bag'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Nuevo pedido recibido</p>
+                            <span class="notif-tiempo">Hace 5 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item">
+                        <div class="notif-icon reserva">
+                            <i class='bx bx-check-circle'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Reserva confirmada</p>
+                            <span class="notif-tiempo">Hace 15 min</span>
+                        </div>
+                    </li>
+                    <li class="notif-item alerta">
+                        <div class="notif-icon inventario">
+                            <i class='bx bx-error'></i>
+                        </div>
+                        <div class="notif-content">
+                            <p class="notif-titulo">Inventario bajo</p>
+                            <span class="notif-tiempo">Hace 1 hora</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="btn-ver-todas">Ver todas</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- ==========================================================
+        📌 Formulario - Registro Proveedor
+    ========================================================== -->
+    <div class="contenido-principal">
+        <div class="seccion-superior">
+            <div class="encabezado">
+                <h1>Registrar Proveedor</h1>
+            </div>
+
+            <div class="formulario">
+                <form th:action="@{/empleado/inventario/proveedor/guardar}" method="POST" class="form">
+
+                    <!-- Información Personal -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-user"></i> Información Personal</h3>
+
+                        <div class="fila-campos">
+                            <label>
+                                <span class="label-texto">Nombres</span>
+                                <i class='bx bx-user'></i>
+                                <input type="text" name="nom_provee" 
+                                       placeholder="Ingrese los nombres" 
+                                       required 
+                                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       maxlength="25"
+                                       title="Solo letras y espacios (máximo 25 caracteres)">
+                            </label>
+                            <label>
+                                <span class="label-texto">Apellidos</span>
+                                <i class='bx bx-id-card'></i>
+                                <input type="text" name="apellido_provee" 
+                                       placeholder="Ingrese los apellidos" 
+                                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" 
+                                       maxlength="30"
+                                       title="Solo letras y espacios (máximo 30 caracteres)">
+                            </label>
+                        </div>
+
+                        <label>
+                            <span class="label-texto">Fecha de Nacimiento</span>
+                            <i class='bx bxs-calendar'></i>
+                            <input type="date" 
+                                   id="fecha-nacimiento"
+                                   name="fecha_naci_provee"
+                                   required 
+                                   title="Seleccione una fecha válida">
+                        </label>
+                        <p id="mensaje" style="color: #e74c3c; font-size: 14px; margin-top: -10px;"></p>
+                    </div>
+
+                    <!-- Información de Contacto -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-phone"></i> Información de Contacto</h3>
+
+                        <label>
+                            <span class="label-texto">Número de Teléfono</span>
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" name="tel_provee" 
+                                   placeholder="Ingrese número de teléfono" 
+                                   required 
+                                   pattern="3[0-9]{9}" 
+                                   title="Ingrese un número celular válido (10 dígitos comenzando con 3)">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Correo Electrónico</span>
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" name="correo_provee" 
+                                   placeholder="ejemplo@correo.com" 
+                                   required 
+                                   maxlength="40"
+                                   title="Ingrese un correo electrónico válido">
+                        </label>
+
+                        <label>
+                            <span class="label-texto">Dirección Completa</span>
+                            <i class='bx bx-map'></i>
+                            <input type="text" name="direc_provee" 
+                                   placeholder="Ingrese la dirección completa" 
+                                   required 
+                                   maxlength="50" 
+                                   title="Máximo 50 caracteres">
+                        </label>
+                    </div>
+
+                    <!-- Estado del Proveedor -->
+                    <div class="grupo-campos">
+                        <h3><i class="bx bx-info-circle"></i> Estado del Proveedor</h3>
+
+                        <label class="campo-completo">
+                            <span class="label-texto">Estado</span>
+                            <i class='bx bxs-message-rounded-detail'></i>
+                            <select name="estado_provee" required>
+                                <option value="">Seleccione un estado</option>
+                                <option value="activo">Activo</option>
+                                <option value="inactivo">Inactivo</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="separador-botones">
+                        <div class="button">
+                            <button type="submit">
+                                <i class='bx bx-plus'></i>
+                                Agregar Proveedor
+                            </button>
+                            <button type="button" th:onclick="'location.href=\'' + @{/empleado/inventario/proveedor/tabla} + '\''">
+                                <i class='bx bx-list-ul'></i> 
+                                Ver Proveedores
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
